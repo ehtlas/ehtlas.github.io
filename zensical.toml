@@ -38,6 +38,7 @@ nav = [
     { "싱가포르" = [
       { "싱가포르 (28.winter)" = "places/singapore/singapore.md" },
     ] },
+    { "스위스" = "places/switzerland/switzerland.md" },
     { "중국" = [
       { "상하이" = "index.md#shanghai" },
     ] },

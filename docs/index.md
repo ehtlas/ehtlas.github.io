@@ -77,6 +77,12 @@ hide:
 
 </article>
 
+<article class="destination-card" markdown>
+
+### [🇨🇭 스위스](places/switzerland/switzerland.md){ .park-detail-link }
+
+</article>
+
 </div>
 
 # 테마파크
