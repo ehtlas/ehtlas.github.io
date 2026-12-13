@@ -79,6 +79,14 @@ hide:
 
 <article class="destination-card" markdown>
 
+### 🇭🇰 홍콩
+
+- [홍콩](places/hong-kong/hong-kong.md){ .park-detail-link }
+
+</article>
+
+<article class="destination-card" markdown>
+
 ### [🇨🇭 스위스](places/switzerland/switzerland.md){ .park-detail-link }
 
 </article>
