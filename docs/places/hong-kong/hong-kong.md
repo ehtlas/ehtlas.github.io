@@ -4,6 +4,8 @@ icon: lucide/map-pin
 
 # 홍콩 여행 최종 통합 계획 (Hong Kong 2027)
 
+[사진 갤러리 보기](#hong-kong-photos)
+
 ## 1. 여행 기본 정보
 
 | 항목 | 내용 |
@@ -78,7 +80,10 @@ icon: lucide/map-pin
 - Google Maps:
   https://www.google.com/maps/search/?api=1&query=Renaissance+Hong+Kong+Harbour+View+Hotel
 
-- 활용 이미지: 호텔 외관, 객실, 하버뷰, 수영장.
+
+[![르네상스 홍콩 하버뷰 호텔 외관](../../assets/hong-kong-hotel.jpg){ loading=lazy decoding=async }](../../assets/hong-kong-hotel.jpg)
+
+<small>[Marriott](https://www.marriott.com/en-us/hotels/hkghv-renaissance-hong-kong-harbour-view-hotel/photos/)</small>
 
 ---
 
@@ -229,8 +234,11 @@ hotel → leone → midlevels / soho / taikwun / pmq → hotel
 - 공식 홈페이지:
   https://www.hongkongdisneyland.com/
 
-- 공연 및 사진 자료:
-  https://news.hongkongdisneyland.com/en/the-most-magical-show-on-earth-momentous-redefines-hong-kong-disneyland-resort-s-nighttime-magic-from-june-18/
+- [Momentous 공식 공연 자료](https://news.hongkongdisneyland.com/en/the-most-magical-show-on-earth-momentous-redefines-hong-kong-disneyland-resort-s-nighttime-magic-from-june-18/)
+
+[![Momentous 야간 공연](../../assets/hong-kong-momentous.jpg){ loading=lazy decoding=async }](../../assets/hong-kong-momentous.jpg)
+
+<small>[任晏延](https://commons.wikimedia.org/wiki/File:The_Duffy_and_Friends_in_Momentous_Hong_Kong_Disneyland.jpg) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0)</small>
 
 - DPA 단일 구매 및 패키지 비교 필요.
 - 반일 방문을 고려하여 주요 놀이기구 우선순위 선정 필요.
@@ -408,8 +416,10 @@ hotel → leetung → bluehouse → hotel → airport
 - 홍콩 특유의 언덕길과 골목.
 - 카페, 편집숍, 레스토랑, 칵테일 바.
 - Bar Leone과 함께 방문하기 적합.
-- 사진 자료:
-  https://commons.wikimedia.org/wiki/Category:Central-Mid-Levels_escalator
+
+[![미드레벨 에스컬레이터](../../assets/hong-kong-midlevels.jpg){ loading=lazy decoding=async }](../../assets/hong-kong-midlevels.jpg)
+
+<small>[Wpcpey](https://commons.wikimedia.org/wiki/File:Central-Mid-Levels_Escalator_and_Walkway_System_2017.jpg) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0)</small>
 
 ### 타이쿤 (Tai Kwun)
 
@@ -432,8 +442,10 @@ hotel → leetung → bluehouse → hotel → airport
 - 홍콩 전통 사원.
 - 천장에 매달린 나선형 향.
 - 현대적인 홍콩 도심과 대비되는 분위기.
-- 사진 자료:
-  https://commons.wikimedia.org/wiki/Category:Man_Mo_Temple,_Hollywood_Road
+
+[![문무묘](../../assets/hong-kong-manmo.jpg){ loading=lazy decoding=async }](../../assets/hong-kong-manmo.jpg)
+
+<small>[Richard Mortel from Riyadh, Saudi Arabia](https://commons.wikimedia.org/wiki/File:Man_Mo_Temple,_1847-62,_Sheung_Wan,_Hong_Kong_(17)_(32748033042).jpg) · [CC BY 2.0](https://creativecommons.org/licenses/by/2.0)</small>
 
 ### 홍콩 2층 트램
 
@@ -456,8 +468,10 @@ hotel → leetung → bluehouse → hotel → airport
 - 홍콩의 역사적인 주거 건축물.
 - 리퉁 애비뉴와 연계 방문.
 - DAY 4 오전 선택 일정.
-- 사진 자료:
-  https://commons.wikimedia.org/wiki/Category:Blue_House,_Hong_Kong
+
+[![블루하우스](../../assets/hong-kong-bluehouse.jpg){ loading=lazy decoding=async }](../../assets/hong-kong-bluehouse.jpg)
+
+<small>[Prosperity Horizons](https://commons.wikimedia.org/wiki/File:Blue_House,_Hong_Kong.jpg) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0)</small>
 
 ---
 
@@ -485,16 +499,20 @@ hotel → leetung → bluehouse → hotel → airport
 - 운동화 거리.
 - 오래된 현지 식당.
 - London Chinese Restaurant, Eton Restaurant과 연계.
-- 사진 자료:
-  https://commons.wikimedia.org/wiki/Category:Mong_Kok
+
+[![몽콕 사이영초이 스트리트](../../assets/hong-kong-mongkok.jpg){ loading=lazy decoding=async }](../../assets/hong-kong-mongkok.jpg)
+
+<small>[stephen in motion](https://commons.wikimedia.org/wiki/File:Sai_Yeung_Choi_Street_South_2008_Night.jpg) · [CC BY 2.0](https://creativecommons.org/licenses/by/2.0)</small>
 
 ### 야우마테이 (Yau Ma Tei)
 
 - 오래된 건축물, 과일시장, 전통 상점.
 - 상하이 스트리트 및 옛 경찰서.
 - 몽콕과 연계 방문 가능.
-- 사진 자료:
-  https://commons.wikimedia.org/wiki/Category:Yau_Ma_Tei
+
+[![야우마테이 전경](../../assets/hong-kong-yaumatei.jpg){ loading=lazy decoding=async }](../../assets/hong-kong-yaumatei.jpg)
+
+<small>[WiNG](https://commons.wikimedia.org/wiki/File:Yau_Ma_Tei_Overview_201105.jpg) · [CC BY 3.0](https://creativecommons.org/licenses/by/3.0)</small>
 
 ### M+ 미술관
 
@@ -536,16 +554,20 @@ hotel → leetung → bluehouse → hotel → airport
 - 옛 구룡역의 역사적인 시계탑.
 - 스타페리 선착장 인근.
 - 별도의 관광 시간을 길게 확보하지 않아도 됨.
-- 사진 자료:
-  https://commons.wikimedia.org/wiki/Category:Clock_Tower,_Hong_Kong
+
+[![침사추이 시계탑](../../assets/hong-kong-clock.jpg){ loading=lazy decoding=async }](../../assets/hong-kong-clock.jpg)
+
+<small>[-jkb-](https://commons.wikimedia.org/wiki/File:Clock_Tower_in_Tsim_Sha_Tsui.jpg) · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0)</small>
 
 ### 템플 스트리트 야시장
 
 - 길거리 음식과 노점상.
 - 기념품 및 홍콩 야시장 분위기.
 - 저녁 바 투어와 겹칠 수 있으므로 선택 일정.
-- 사진 자료:
-  https://commons.wikimedia.org/wiki/Category:Temple_Street,_Hong_Kong
+
+[![템플 스트리트 야시장](../../assets/hong-kong-temple.jpg){ loading=lazy decoding=async }](../../assets/hong-kong-temple.jpg)
+
+<small>[Deror_avi](https://commons.wikimedia.org/wiki/File:Hong_Kong_Temple_Street_night_market_IMG_4774.JPG) · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0)</small>
 
 ### 난리안 가든 & 치린 수도원
 
@@ -553,8 +575,10 @@ hotel → leetung → bluehouse → hotel → airport
 - 아름다운 조경과 조용한 분위기.
 - 구룡반도 동쪽에 위치.
 - 주요 여행 동선에서 떨어져 있으므로 후순위.
-- 사진 자료:
-  https://commons.wikimedia.org/wiki/Category:Nan_Lian_Garden
+
+[![난리안 가든](../../assets/hong-kong-nanlian.jpg){ loading=lazy decoding=async }](../../assets/hong-kong-nanlian.jpg)
+
+<small>[Wpcpey](https://commons.wikimedia.org/wiki/File:Nan_Lian_Garden_Overview_201807.jpg) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0)</small>
 
 ---
 
@@ -899,8 +923,9 @@ https://www.google.com/maps/search/?api=1&query=Luk+Yu+Tea+House+Hong+Kong
 
 ![Luk Yu Tea House](../../assets/hong-kong-luk-yu-tea-house.jpg){ loading=lazy decoding=async }
 
-이미지 검색어:
-Luk Yu Tea House Hong Kong antique interior traditional dim sum
+[![Luk Yu Tea House 계단과 내부](../../assets/hong-kong-lukyu-interior.jpg){ loading=lazy decoding=async }](../../assets/hong-kong-lukyu-interior.jpg)
+
+<small>[Wpcpey](https://commons.wikimedia.org/wiki/File:Luk_Yu_Tea_House_Stairs_view_2017.jpg) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0)</small>
 
 ---
 
@@ -936,8 +961,9 @@ https://www.google.com/maps/search/?api=1&query=Spring+Moon+Peninsula+Hong+Kong
 
 ![Spring Moon](../../assets/hong-kong-spring-moon.jpg){ loading=lazy decoding=async }
 
-이미지 검색어:
-Spring Moon Peninsula Hong Kong art deco interior dim sum Chinese tea
+[![Spring Moon 차슈](../../assets/hong-kong-spring-moon-food.jpg){ loading=lazy decoding=async }](../../assets/hong-kong-spring-moon-food.jpg)
+
+<small>[홍콩 관광청](https://www.discoverhongkong.com/eng/place-to-go/travel.guide-spring-moon.html)</small>
 
 ---
 
@@ -973,8 +999,9 @@ https://www.google.com/maps/search/?api=1&query=One+Harbour+Road+Hong+Kong
 
 ![One Harbour Road](../../assets/hong-kong-one-harbour-road.jpg){ loading=lazy decoding=async }
 
-이미지 검색어:
-One Harbour Road Grand Hyatt Hong Kong classic mansion dim sum interior
+[![One Harbour Road 딤섬](../../assets/hong-kong-one-harbour-food.jpg){ loading=lazy decoding=async }](../../assets/hong-kong-one-harbour-food.jpg)
+
+<small>[Noodle’s Note](https://noodlesnote.com/2019/01/29/long-weekend-in-hong-kong-6-dim-sum-at-one-harbour-road/)</small>
 
 ---
 
@@ -1009,8 +1036,9 @@ https://www.google.com/maps/search/?api=1&query=The+Chinese+Library+Hong+Kong
 
 ![The Chinese Library](../../assets/hong-kong-the-chinese-library.jpg){ loading=lazy decoding=async }
 
-이미지 검색어:
-The Chinese Library Tai Kwun Hong Kong heritage restaurant interior
+[![The Chinese Library 테라스](../../assets/hong-kong-chinese-library-terrace.jpg){ loading=lazy decoding=async }](../../assets/hong-kong-chinese-library-terrace.jpg)
+
+<small>[홍콩 관광청](https://tastehk.discoverhongkong.com/en/restaurants/the-chinese-library)</small>
 
 ---
 
@@ -1064,8 +1092,9 @@ The Chinese Library Tai Kwun Hong Kong heritage restaurant interior
 지도:
 https://www.google.com/maps/search/?api=1&query=Sun+Hing+Restaurant+Kennedy+Town
 
-이미지 검색어:
-Sun Hing Restaurant Hong Kong elderly local customers morning dim sum
+[![Sun Hing Restaurant 실내](../../assets/hong-kong-sunhing.jpg){ loading=lazy decoding=async }](../../assets/hong-kong-sunhing.jpg)
+
+<small>[홍콩 관광청](https://www.discoverhongkong.com/eng/place-to-go/travel.guide-sun-hing-restaurant.html)</small>
 
 ---
 
@@ -1098,8 +1127,9 @@ Sun Hing Restaurant Hong Kong elderly local customers morning dim sum
 지도:
 https://www.google.com/maps/search/?api=1&query=Luk+On+Kui+Hong+Kong
 
-이미지 검색어:
-Luk On Kui Hong Kong traditional dim sum trolley elderly locals
+[![Luk On Kui](../../assets/hong-kong-lukon.jpg){ loading=lazy decoding=async }](../../assets/hong-kong-lukon.jpg)
+
+<small>[live2makan](https://live2makan.com/2025/03/16/luk-on-kui-%E5%85%AD%E5%AE%89%E5%B1%85-hong-kong/)</small>
 
 ---
 
@@ -1133,8 +1163,9 @@ Luk On Kui Hong Kong traditional dim sum trolley elderly locals
 지도:
 https://www.google.com/maps/search/?api=1&query=London+Chinese+Restaurant+Mong+Kok
 
-이미지 검색어:
-London Chinese Restaurant Mong Kok old fashioned dim sum trolley
+[![London Chinese Restaurant 간판](../../assets/hong-kong-london.jpg){ loading=lazy decoding=async }](../../assets/hong-kong-london.jpg)
+
+<small>[Halkam Luia](https://commons.wikimedia.org/wiki/File:HK_MK_%E6%97%BA%E8%A7%92_Mong_Kok_%E5%BD%8C%E6%95%A6%E9%81%93_Nathan_Road_%E5%A5%BD%E6%9C%9B%E8%A7%92%E5%A4%A7%E5%BB%88_Good_Hope_Building_shop_%E5%80%AB%E6%95%A6%E5%A4%A7%E9%85%92%E6%A8%93_London_Chinese_Restaurant_May_2022_Px3_01.jpg) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0)</small>
 
 ---
 
@@ -1156,8 +1187,9 @@ London Chinese Restaurant Mong Kok old fashioned dim sum trolley
 지도:
 https://www.google.com/maps/search/?api=1&query=Eton+Restaurant+Hong+Kong
 
-이미지 검색어:
-Eton Restaurant Hong Kong 頤東酒家 traditional Cantonese dim sum
+[![Eton Restaurant 네온 간판](../../assets/hong-kong-eton.jpg){ loading=lazy decoding=async }](../../assets/hong-kong-eton.jpg)
+
+<small>[OpenRice](https://www.openrice.com/en/hongkong/r-eton-restaurant-mong-kok-guangdong-dim-sum-r666667)</small>
 
 ---
 
@@ -1545,84 +1577,363 @@ hotel → leetung → bluehouse → hotel → airport
 
 ---
 
-## 12. 이미지 및 공식 홈페이지 자료
+## 12. 사진 갤러리 { #hong-kong-photos }
 
-### 12.1 홍콩 및 호텔
+사진을 누르면 크게 볼 수 있습니다.
 
-| 대상 | 링크 |
-|---|---|
-| 홍콩 야경 | https://commons.wikimedia.org/wiki/Category:Victoria_Harbour |
-| 호텔 사진 | https://www.marriott.com/en-us/hotels/hkghv-renaissance-hong-kong-harbour-view-hotel/photos/ |
+### 홍콩과 숙소
 
-![빅토리아 하버 야경](../../assets/hong-kong-victoria-harbour.jpg){ loading=lazy decoding=async }
+<div class="grid cards hong-kong-photo-gallery" markdown>
 
-<small>사진 Samson Ng . D201@EAL · [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Victoria_Harbour,_Hong_Kong.jpg) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)</small>
+-   [![빅토리아 하버 야경](../../assets/hong-kong-victoria-harbour.jpg){ loading=lazy decoding=async .hong-kong-photo-thumbnail }](../../assets/hong-kong-victoria-harbour.jpg)
 
-### 12.2 홍콩섬 관광지
+    **빅토리아 하버 야경**
 
-| 대상 | 링크 |
-|---|---|
-| 빅토리아 피크 | https://www.thepeak.com.hk/ |
-| 미드레벨 에스컬레이터 | https://commons.wikimedia.org/wiki/Category:Central-Mid-Levels_escalator |
-| 타이쿤 | https://www.taikwun.hk/ |
-| PMQ | https://www.pmq.org.hk/ |
-| 문무묘 | https://commons.wikimedia.org/wiki/Category:Man_Mo_Temple,_Hollywood_Road |
-| 2층 트램 | https://www.hktramways.com/ |
-| 리퉁 애비뉴 | https://www.leetungavenue.com.hk/ |
-| 블루하우스 | https://commons.wikimedia.org/wiki/Category:Blue_House,_Hong_Kong |
+    <small>[Samson Ng . D201@EAL](https://commons.wikimedia.org/wiki/File:Victoria_Harbour,_Hong_Kong.jpg) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)</small>
 
-### 12.3 구룡반도 관광지
+-   [![르네상스 홍콩 하버뷰 호텔 외관](../../assets/hong-kong-hotel.jpg){ loading=lazy decoding=async .hong-kong-photo-thumbnail }](../../assets/hong-kong-hotel.jpg)
 
-| 대상 | 링크 |
-|---|---|
-| 몽콕 | https://commons.wikimedia.org/wiki/Category:Mong_Kok |
-| 야우마테이 | https://commons.wikimedia.org/wiki/Category:Yau_Ma_Tei |
-| M+ | https://www.mplus.org.hk/en/ |
-| 서구룡 문화지구 | https://www.discoverhongkong.com/eng/place-to-go/travel.guide-west-kowloon-cultural-district.html |
-| K11 MUSEA | https://www.k11musea.com/ |
-| 스타의 거리 | https://www.discoverhongkong.com/eng/place-to-go/travel.guide-avenue-of-stars.html |
-| 시계탑 | https://commons.wikimedia.org/wiki/Category:Clock_Tower,_Hong_Kong |
-| 템플 스트리트 | https://commons.wikimedia.org/wiki/Category:Temple_Street,_Hong_Kong |
-| 난리안 가든 | https://commons.wikimedia.org/wiki/Category:Nan_Lian_Garden |
+    **르네상스 홍콩 하버뷰 호텔 외관**
 
-### 12.4 칵테일 바
+    <small>[Marriott](https://www.marriott.com/en-us/hotels/hkghv-renaissance-hong-kong-harbour-view-hotel/photos/)</small>
 
-| 대상 | 링크 |
-|---|---|
-| Bar Leone | https://www.barleonehk.com/ |
-| St. Regis Bar | https://stregisbarhk.stregishongkong.com/ |
-| Mizunara | https://www.mizunarathelibrary.com/ |
-| Mirage | https://www.miragehongkong.com/ |
-| OZONE | https://www.ozonebarhongkong.com/ |
-| AVOCA | https://mondrianhotels.com/hong-kong/dining/avoca/ |
+-   [![르네상스 홍콩 하버뷰 객실](../../assets/hong-kong-hotel-room.jpg){ loading=lazy decoding=async .hong-kong-photo-thumbnail }](../../assets/hong-kong-hotel-room.jpg)
 
-### 12.5 디즈니랜드
+    **르네상스 홍콩 하버뷰 객실**
 
-- 공식 홈페이지:
-  https://www.hongkongdisneyland.com/
+    <small>[Marriott](https://www.marriott.com/en-us/hotels/hkghv-renaissance-hong-kong-harbour-view-hotel/photos/)</small>
 
-- Momentous 사진 및 공연 자료:
-  https://news.hongkongdisneyland.com/en/the-most-magical-show-on-earth-momentous-redefines-hong-kong-disneyland-resort-s-nighttime-magic-from-june-18/
+-   [![르네상스 홍콩 야외 수영장](../../assets/hong-kong-hotel-pool.jpg){ loading=lazy decoding=async .hong-kong-photo-thumbnail }](../../assets/hong-kong-hotel-pool.jpg)
 
-- 활용 이미지:
-  디즈니랜드 성, 야간 불꽃놀이, Momentous 공연, 주요 놀이기구.
+    **르네상스 홍콩 야외 수영장**
 
-### 12.6 식당별 대표 이미지
+    <small>[Marriott](https://www.marriott.com/en-us/hotels/hkghv-renaissance-hong-kong-harbour-view-hotel/photos/)</small>
 
-| 식당 | 대표 이미지 | 추가 이미지 |
-|---|---|---|
-| Luk Yu Tea House | 고풍스러운 목재 인테리어 | 중국차, 전통 딤섬 |
-| Spring Moon | 아르데코풍 식당 내부 | 고급 딤섬, 중국차 |
-| One Harbour Road | 클래식 저택풍 인테리어 | 하버 전망, 딤섬 |
-| The Chinese Library | 역사적 건축물 내부 | 현대적 딤섬 |
-| Sun Hing | 오래된 동네 식당 내부 | 라우사바오, 수제 딤섬 |
-| Luk On Kui | 전통 딤섬 카트 | 현지 얌차 분위기 |
-| London Chinese Restaurant | 전통 대형 차라우 내부 | 딤섬 카트 |
-| Eton Restaurant | 용·봉황 장식 연회장 | 전통 광둥식 딤섬 |
-| One Dim Sum | 딤섬 전문점 내부 | 하가우, 샤오마이 |
-| Lung King Heen | 고급 레스토랑 내부 | 해산물 딤섬 |
-| Tin Lung Heen | 고층 레스토랑 전망 | 고급 딤섬 및 차슈 |
-| Lin Heung Lau | 전통 차라우 내부 | 딤섬 카트 |
+</div>
+
+### 홍콩섬 관광지
+
+<div class="grid cards hong-kong-photo-gallery" markdown>
+
+-   [![빅토리아 피크 일대](../../assets/hong-kong-peak.jpg){ loading=lazy decoding=async .hong-kong-photo-thumbnail }](../../assets/hong-kong-peak.jpg)
+
+    **빅토리아 피크 일대**
+
+    <small>[Daniel Case](https://commons.wikimedia.org/wiki/File:High_West_and_Victoria_Peak_from_Victoria_Gap_(crop1).jpg) · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0)</small>
+
+-   [![미드레벨 에스컬레이터](../../assets/hong-kong-midlevels.jpg){ loading=lazy decoding=async .hong-kong-photo-thumbnail }](../../assets/hong-kong-midlevels.jpg)
+
+    **미드레벨 에스컬레이터**
+
+    <small>[Wpcpey](https://commons.wikimedia.org/wiki/File:Central-Mid-Levels_Escalator_and_Walkway_System_2017.jpg) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0)</small>
+
+-   [![소호 엘긴 스트리트](../../assets/hong-kong-soho.jpg){ loading=lazy decoding=async .hong-kong-photo-thumbnail }](../../assets/hong-kong-soho.jpg)
+
+    **소호 엘긴 스트리트**
+
+    <small>[Rilsluioa](https://commons.wikimedia.org/wiki/File:HK_Central_Soho_night_Elgin_Street_restaurant_Nico%27s_Spuntino_Bar_%2B_Restaurant_Apr-2013.JPG) · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0)</small>
+
+-   [![타이쿤 광장](../../assets/hong-kong-taikwun.jpg){ loading=lazy decoding=async .hong-kong-photo-thumbnail }](../../assets/hong-kong-taikwun.jpg)
+
+    **타이쿤 광장**
+
+    <small>[Wpcpey](https://commons.wikimedia.org/wiki/File:Tai_Kwun_Parade_Ground_201806.jpg) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0)</small>
+
+-   [![PMQ 전경](../../assets/hong-kong-pmq.jpg){ loading=lazy decoding=async .hong-kong-photo-thumbnail }](../../assets/hong-kong-pmq.jpg)
+
+    **PMQ 전경**
+
+    <small>[Wpcpey](https://commons.wikimedia.org/wiki/File:PMQ_Overview_201510.jpg) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0)</small>
+
+-   [![문무묘](../../assets/hong-kong-manmo.jpg){ loading=lazy decoding=async .hong-kong-photo-thumbnail }](../../assets/hong-kong-manmo.jpg)
+
+    **문무묘**
+
+    <small>[Richard Mortel from Riyadh, Saudi Arabia](https://commons.wikimedia.org/wiki/File:Man_Mo_Temple,_1847-62,_Sheung_Wan,_Hong_Kong_(17)_(32748033042).jpg) · [CC BY 2.0](https://creativecommons.org/licenses/by/2.0)</small>
+
+-   [![홍콩 2층 트램](../../assets/hong-kong-tram.jpg){ loading=lazy decoding=async .hong-kong-photo-thumbnail }](../../assets/hong-kong-tram.jpg)
+
+    **홍콩 2층 트램**
+
+    <small>[Exploringlife](https://commons.wikimedia.org/wiki/File:Hong_Kong_Tramways_in_2017.jpg) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0)</small>
+
+-   [![리퉁 애비뉴](../../assets/hong-kong-leetung.jpg){ loading=lazy decoding=async .hong-kong-photo-thumbnail }](../../assets/hong-kong-leetung.jpg)
+
+    **리퉁 애비뉴**
+
+    <small>[Hkac228](https://commons.wikimedia.org/wiki/File:Lee_Tung_Avenue_Gritus.jpg) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0)</small>
+
+-   [![블루하우스](../../assets/hong-kong-bluehouse.jpg){ loading=lazy decoding=async .hong-kong-photo-thumbnail }](../../assets/hong-kong-bluehouse.jpg)
+
+    **블루하우스**
+
+    <small>[Prosperity Horizons](https://commons.wikimedia.org/wiki/File:Blue_House,_Hong_Kong.jpg) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0)</small>
+
+</div>
+
+### 구룡반도 관광지
+
+<div class="grid cards hong-kong-photo-gallery" markdown>
+
+-   [![몽콕 사이영초이 스트리트](../../assets/hong-kong-mongkok.jpg){ loading=lazy decoding=async .hong-kong-photo-thumbnail }](../../assets/hong-kong-mongkok.jpg)
+
+    **몽콕 사이영초이 스트리트**
+
+    <small>[stephen in motion](https://commons.wikimedia.org/wiki/File:Sai_Yeung_Choi_Street_South_2008_Night.jpg) · [CC BY 2.0](https://creativecommons.org/licenses/by/2.0)</small>
+
+-   [![야우마테이 전경](../../assets/hong-kong-yaumatei.jpg){ loading=lazy decoding=async .hong-kong-photo-thumbnail }](../../assets/hong-kong-yaumatei.jpg)
+
+    **야우마테이 전경**
+
+    <small>[WiNG](https://commons.wikimedia.org/wiki/File:Yau_Ma_Tei_Overview_201105.jpg) · [CC BY 3.0](https://creativecommons.org/licenses/by/3.0)</small>
+
+-   [![M+ 미술관](../../assets/hong-kong-mplus.jpg){ loading=lazy decoding=async .hong-kong-photo-thumbnail }](../../assets/hong-kong-mplus.jpg)
+
+    **M+ 미술관**
+
+    <small>[Lord Jaraxxus](https://commons.wikimedia.org/wiki/File:WKCD_M%2B,_2021.11.jpg) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0)</small>
+
+-   [![서구룡 아트파크 해안 산책로](../../assets/hong-kong-artpark.jpg){ loading=lazy decoding=async .hong-kong-photo-thumbnail }](../../assets/hong-kong-artpark.jpg)
+
+    **서구룡 아트파크 해안 산책로**
+
+    <small>[Wpcpey](https://commons.wikimedia.org/wiki/File:WKCD_Art_Park_Waterfront_201904.jpg) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0)</small>
+
+-   [![K11 MUSEA가 있는 빅토리아 도크사이드](../../assets/hong-kong-k11.jpg){ loading=lazy decoding=async .hong-kong-photo-thumbnail }](../../assets/hong-kong-k11.jpg)
+
+    **K11 MUSEA가 있는 빅토리아 도크사이드**
+
+    <small>[Wpcpey](https://commons.wikimedia.org/wiki/File:Victoria_Dockside_202007.jpg) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0)</small>
+
+-   [![스타의 거리](../../assets/hong-kong-stars.jpg){ loading=lazy decoding=async .hong-kong-photo-thumbnail }](../../assets/hong-kong-stars.jpg)
+
+    **스타의 거리**
+
+    <small>[Wpcpey](https://commons.wikimedia.org/wiki/File:Avenue_of_Stars_201901.jpg) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0)</small>
+
+-   [![침사추이 시계탑](../../assets/hong-kong-clock.jpg){ loading=lazy decoding=async .hong-kong-photo-thumbnail }](../../assets/hong-kong-clock.jpg)
+
+    **침사추이 시계탑**
+
+    <small>[-jkb-](https://commons.wikimedia.org/wiki/File:Clock_Tower_in_Tsim_Sha_Tsui.jpg) · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0)</small>
+
+-   [![템플 스트리트 야시장](../../assets/hong-kong-temple.jpg){ loading=lazy decoding=async .hong-kong-photo-thumbnail }](../../assets/hong-kong-temple.jpg)
+
+    **템플 스트리트 야시장**
+
+    <small>[Deror_avi](https://commons.wikimedia.org/wiki/File:Hong_Kong_Temple_Street_night_market_IMG_4774.JPG) · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0)</small>
+
+-   [![난리안 가든](../../assets/hong-kong-nanlian.jpg){ loading=lazy decoding=async .hong-kong-photo-thumbnail }](../../assets/hong-kong-nanlian.jpg)
+
+    **난리안 가든**
+
+    <small>[Wpcpey](https://commons.wikimedia.org/wiki/File:Nan_Lian_Garden_Overview_201807.jpg) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0)</small>
+
+-   [![치린 수도원](../../assets/hong-kong-chilin.jpg){ loading=lazy decoding=async .hong-kong-photo-thumbnail }](../../assets/hong-kong-chilin.jpg)
+
+    **치린 수도원**
+
+    <small>[Rob Young from United Kingdom](https://commons.wikimedia.org/wiki/File:Chi_Lin_Nunnery_(2037672635).jpg) · [CC BY 2.0](https://creativecommons.org/licenses/by/2.0)</small>
+
+</div>
+
+### 칵테일 바
+
+<div class="grid cards hong-kong-photo-gallery" markdown>
+
+-   [![Bar Leone](../../assets/hong-kong-bar-leone.jpg){ loading=lazy decoding=async .hong-kong-photo-thumbnail }](../../assets/hong-kong-bar-leone.jpg)
+
+    **Bar Leone**
+
+    <small>[The World's 50 Best Bars](https://mma.prnewswire.com/media/2462525/50Best_Hong_Kong_Bar_Leone.jpg)</small>
+
+-   [![The St. Regis Bar](../../assets/hong-kong-stregis.jpg){ loading=lazy decoding=async .hong-kong-photo-thumbnail }](../../assets/hong-kong-stregis.jpg)
+
+    **The St. Regis Bar**
+
+    <small>[The St. Regis Hong Kong](https://stregisbarhk.stregishongkong.com/)</small>
+
+-   [![Mizunara: The Library 위스키](../../assets/hong-kong-mizunara.jpg){ loading=lazy decoding=async .hong-kong-photo-thumbnail }](../../assets/hong-kong-mizunara.jpg)
+
+    **Mizunara: The Library 위스키**
+
+    <small>[Mizunara: The Library](https://www.mizunarathelibrary.com/pages/about-us)</small>
+
+-   [![Uncle Ming’s Whisky Bar](../../assets/hong-kong-uncleming.jpg){ loading=lazy decoding=async .hong-kong-photo-thumbnail }](../../assets/hong-kong-uncleming.jpg)
+
+    **Uncle Ming’s Whisky Bar**
+
+    <small>[AKI Hotel Hong Kong](https://www.aki-hongkong-mgallery.com/restaurants-bars-hong-kong-wan-chai-hotel/uncle-mings-whisky-bar/)</small>
+
+-   [![Mirage Bar & Restaurant](../../assets/hong-kong-mirage.jpg){ loading=lazy decoding=async .hong-kong-photo-thumbnail }](../../assets/hong-kong-mirage.jpg)
+
+    **Mirage Bar & Restaurant**
+
+    <small>[Marriott](https://www.miragehongkong.com/)</small>
+
+-   [![OZONE 일몰 전망](../../assets/hong-kong-ozone.jpg){ loading=lazy decoding=async .hong-kong-photo-thumbnail }](../../assets/hong-kong-ozone.jpg)
+
+    **OZONE 일몰 전망**
+
+    <small>[The Ritz-Carlton](https://www.ozonebarhongkong.com/)</small>
+
+-   [![AVOCA 라운지와 홍콩 전망](../../assets/hong-kong-avoca.jpg){ loading=lazy decoding=async .hong-kong-photo-thumbnail }](../../assets/hong-kong-avoca.jpg)
+
+    **AVOCA 라운지와 홍콩 전망**
+
+    <small>[Mondrian Hong Kong](https://mondrianhotels.com/hong-kong/dining/avoca/)</small>
+
+</div>
+
+### 홍콩 디즈니랜드
+
+<div class="grid cards hong-kong-photo-gallery" markdown>
+
+-   [![캐슬 오브 매지컬 드림스](../../assets/hong-kong-disney-castle.jpg){ loading=lazy decoding=async .hong-kong-photo-thumbnail }](../../assets/hong-kong-disney-castle.jpg)
+
+    **캐슬 오브 매지컬 드림스**
+
+    <small>[Castleofmagicaldreams2020](https://commons.wikimedia.org/wiki/File:Castle_of_Magical_Dreams.jpg) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0)</small>
+
+-   [![Momentous 야간 공연](../../assets/hong-kong-momentous.jpg){ loading=lazy decoding=async .hong-kong-photo-thumbnail }](../../assets/hong-kong-momentous.jpg)
+
+    **Momentous 야간 공연**
+
+    <small>[任晏延](https://commons.wikimedia.org/wiki/File:The_Duffy_and_Friends_in_Momentous_Hong_Kong_Disneyland.jpg) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0)</small>
+
+-   [![미스틱 매너](../../assets/hong-kong-disney-ride.jpg){ loading=lazy decoding=async .hong-kong-photo-thumbnail }](../../assets/hong-kong-disney-ride.jpg)
+
+    **미스틱 매너**
+
+    <small>[Katelulu](https://commons.wikimedia.org/wiki/File:Mystic_Manor.jpg) · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0)</small>
+
+</div>
+
+### 식당과 딤섬
+
+<div class="grid cards hong-kong-photo-gallery" markdown>
+
+-   [![Luk Yu Tea House](../../assets/hong-kong-luk-yu-tea-house.jpg){ loading=lazy decoding=async .hong-kong-photo-thumbnail }](../../assets/hong-kong-luk-yu-tea-house.jpg)
+
+    **Luk Yu Tea House**
+
+    <small>기존 여행 계획 첨부 사진</small>
+
+-   [![Luk Yu Tea House 계단과 내부](../../assets/hong-kong-lukyu-interior.jpg){ loading=lazy decoding=async .hong-kong-photo-thumbnail }](../../assets/hong-kong-lukyu-interior.jpg)
+
+    **Luk Yu Tea House 계단과 내부**
+
+    <small>[Wpcpey](https://commons.wikimedia.org/wiki/File:Luk_Yu_Tea_House_Stairs_view_2017.jpg) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0)</small>
+
+-   [![Spring Moon](../../assets/hong-kong-spring-moon.jpg){ loading=lazy decoding=async .hong-kong-photo-thumbnail }](../../assets/hong-kong-spring-moon.jpg)
+
+    **Spring Moon**
+
+    <small>기존 여행 계획 첨부 사진</small>
+
+-   [![Spring Moon 차슈](../../assets/hong-kong-spring-moon-food.jpg){ loading=lazy decoding=async .hong-kong-photo-thumbnail }](../../assets/hong-kong-spring-moon-food.jpg)
+
+    **Spring Moon 차슈**
+
+    <small>[홍콩 관광청](https://www.discoverhongkong.com/eng/place-to-go/travel.guide-spring-moon.html)</small>
+
+-   [![One Harbour Road](../../assets/hong-kong-one-harbour-road.jpg){ loading=lazy decoding=async .hong-kong-photo-thumbnail }](../../assets/hong-kong-one-harbour-road.jpg)
+
+    **One Harbour Road**
+
+    <small>기존 여행 계획 첨부 사진</small>
+
+-   [![One Harbour Road 딤섬](../../assets/hong-kong-one-harbour-food.jpg){ loading=lazy decoding=async .hong-kong-photo-thumbnail }](../../assets/hong-kong-one-harbour-food.jpg)
+
+    **One Harbour Road 딤섬**
+
+    <small>[Noodle’s Note](https://noodlesnote.com/2019/01/29/long-weekend-in-hong-kong-6-dim-sum-at-one-harbour-road/)</small>
+
+-   [![The Chinese Library](../../assets/hong-kong-the-chinese-library.jpg){ loading=lazy decoding=async .hong-kong-photo-thumbnail }](../../assets/hong-kong-the-chinese-library.jpg)
+
+    **The Chinese Library**
+
+    <small>기존 여행 계획 첨부 사진</small>
+
+-   [![The Chinese Library 테라스](../../assets/hong-kong-chinese-library-terrace.jpg){ loading=lazy decoding=async .hong-kong-photo-thumbnail }](../../assets/hong-kong-chinese-library-terrace.jpg)
+
+    **The Chinese Library 테라스**
+
+    <small>[홍콩 관광청](https://tastehk.discoverhongkong.com/en/restaurants/the-chinese-library)</small>
+
+-   [![Sun Hing Restaurant 실내](../../assets/hong-kong-sunhing.jpg){ loading=lazy decoding=async .hong-kong-photo-thumbnail }](../../assets/hong-kong-sunhing.jpg)
+
+    **Sun Hing Restaurant 실내**
+
+    <small>[홍콩 관광청](https://www.discoverhongkong.com/eng/place-to-go/travel.guide-sun-hing-restaurant.html)</small>
+
+-   [![Sun Hing 커스터드 번](../../assets/hong-kong-sunhing-food.jpg){ loading=lazy decoding=async .hong-kong-photo-thumbnail }](../../assets/hong-kong-sunhing-food.jpg)
+
+    **Sun Hing 커스터드 번**
+
+    <small>[홍콩 관광청](https://www.discoverhongkong.com/eng/place-to-go/travel.guide-sun-hing-restaurant.html)</small>
+
+-   [![Luk On Kui](../../assets/hong-kong-lukon.jpg){ loading=lazy decoding=async .hong-kong-photo-thumbnail }](../../assets/hong-kong-lukon.jpg)
+
+    **Luk On Kui**
+
+    <small>[live2makan](https://live2makan.com/2025/03/16/luk-on-kui-%E5%85%AD%E5%AE%89%E5%B1%85-hong-kong/)</small>
+
+-   [![London Chinese Restaurant 간판](../../assets/hong-kong-london.jpg){ loading=lazy decoding=async .hong-kong-photo-thumbnail }](../../assets/hong-kong-london.jpg)
+
+    **London Chinese Restaurant 간판**
+
+    <small>[Halkam Luia](https://commons.wikimedia.org/wiki/File:HK_MK_%E6%97%BA%E8%A7%92_Mong_Kok_%E5%BD%8C%E6%95%A6%E9%81%93_Nathan_Road_%E5%A5%BD%E6%9C%9B%E8%A7%92%E5%A4%A7%E5%BB%88_Good_Hope_Building_shop_%E5%80%AB%E6%95%A6%E5%A4%A7%E9%85%92%E6%A8%93_London_Chinese_Restaurant_May_2022_Px3_01.jpg) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0)</small>
+
+-   [![Eton Restaurant 네온 간판](../../assets/hong-kong-eton.jpg){ loading=lazy decoding=async .hong-kong-photo-thumbnail }](../../assets/hong-kong-eton.jpg)
+
+    **Eton Restaurant 네온 간판**
+
+    <small>[OpenRice](https://www.openrice.com/en/hongkong/r-eton-restaurant-mong-kok-guangdong-dim-sum-r666667)</small>
+
+-   [![One Dim Sum 프린스에드워드 지점](../../assets/hong-kong-onedimsum.jpg){ loading=lazy decoding=async .hong-kong-photo-thumbnail }](../../assets/hong-kong-onedimsum.jpg)
+
+    **One Dim Sum 프린스에드워드 지점**
+
+    <small>[OpenRice](https://www.openrice.com/en/hongkong/r-one-dim-sum-prince-edward-guangdong-dim-sum-r18164)</small>
+
+-   [![Lung King Heen](../../assets/hong-kong-lung-king-heen.jpg){ loading=lazy decoding=async .hong-kong-photo-thumbnail }](../../assets/hong-kong-lung-king-heen.jpg)
+
+    **Lung King Heen**
+
+    <small>[홍콩 관광청](https://www.discoverhongkong.com/eng/place-to-go/travel.guide-lung-king-heen.html)</small>
+
+-   [![Tin Lung Heen 딤섬](../../assets/hong-kong-tin-lung-heen.jpg){ loading=lazy decoding=async .hong-kong-photo-thumbnail }](../../assets/hong-kong-tin-lung-heen.jpg)
+
+    **Tin Lung Heen 딤섬**
+
+    <small>[The Ritz-Carlton](https://www.ritzcarlton.com/en/hotels/hkgkw-the-ritz-carlton-hong-kong/photos/)</small>
+
+-   [![Dim Sum Library](../../assets/hong-kong-dim-sum-library.jpg){ loading=lazy decoding=async .hong-kong-photo-thumbnail }](../../assets/hong-kong-dim-sum-library.jpg)
+
+    **Dim Sum Library**
+
+    <small>[Dim Sum Library](https://dimsumlibrary.com.hk/)</small>
+
+-   [![Lin Heung Lau 셩완 지점](../../assets/hong-kong-linheung.jpg){ loading=lazy decoding=async .hong-kong-photo-thumbnail }](../../assets/hong-kong-linheung.jpg)
+
+    **Lin Heung Lau 셩완 지점**
+
+    <small>[홍콩 관광청](https://www.discoverhongkong.com/eng/place-to-go/travel.guide-lin-heung-tea-house.html)</small>
+
+-   [![Lin Heung Kui 몽콕 지점](../../assets/hong-kong-linheungkui.jpg){ loading=lazy decoding=async .hong-kong-photo-thumbnail }](../../assets/hong-kong-linheungkui.jpg)
+
+    **Lin Heung Kui 몽콕 지점**
+
+    <small>[OpenRice](https://tw.openrice.com/en/hongkong/r-%E8%93%AE%E9%A6%99%E5%B1%85-mong-kok-guangdong-dim-sum-r1113525)</small>
+
+-   [![Lin Heung Lau 침사추이 지점](../../assets/hong-kong-linheungtst.jpg){ loading=lazy decoding=async .hong-kong-photo-thumbnail }](../../assets/hong-kong-linheungtst.jpg)
+
+    **Lin Heung Lau 침사추이 지점**
+
+    <small>[OpenRice](https://tw.openrice.com/en/hongkong/r-lin-heung-lau-tsim-sha-tsui-guangdong-dim-sum-r991502)</small>
+
+</div>
 
 ### 12.7 이미지 사용 원칙
 
