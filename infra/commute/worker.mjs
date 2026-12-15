@@ -13,7 +13,7 @@ async function getSubway(key) {
     url.pathname += `${encodeURIComponent(key)}/json/realtimePosition/0/100/${encodeURIComponent("3호선")}`;
     const response = await fetch(url, {
         cache: "no-store",
-        redirect: "error",
+        redirect: "manual",
         signal: AbortSignal.timeout(requestTimeout)
     });
     if (!response.ok) throw new Error("Subway upstream unavailable");
@@ -35,7 +35,7 @@ async function getBusItems(key, routeId, operation) {
     url.search = new URLSearchParams({ serviceKey: key, busRouteId: routeId, resultType: "json" });
     const response = await fetch(url, {
         cache: "no-store",
-        redirect: "error",
+        redirect: "manual",
         signal: AbortSignal.timeout(requestTimeout)
     });
     if (!response.ok) return null;

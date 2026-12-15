@@ -60,8 +60,9 @@ HTML, CSS, Vanilla JavaScript, Leaflet 1.9.4, OpenStreetMap, LocalStorage 및 �
 - [x] 발급된 실시간 지하철 키로 3호선과 수서~압구정 구간의 실제 열차 수신 확인
 - [x] 발급된 버스 키로 541번·4435번의 노선, 차량 위치, 정류장별 도착 정보 수신 확인
 - [x] 로컬 미리보기에서 브라우저에 키를 전달하지 않고 3호선 실제 열차 자동 표시 확인
-- [ ] Cloudflare Worker 배포, 서울시 연결 확인, 공개 페이지의 Worker 주소 설정
-- [ ] 발급 키로 HTTPS·CORS·실제 응답·호출 한도 확인
+- [x] Cloudflare Worker 배포, 서울시 연결 확인, 공개 페이지의 Worker 주소 설정
+- [x] Cloudflare의 HTTPS·CORS 및 세 경로의 실시간 응답 확인
+- [ ] 실제 운영 중 호출 한도 확인
 - [ ] 541번과 4435번의 공식 노선 ID 및 양방향 정류장 이름·ID 확인
 - [ ] 반대편 정류장 이름이 다르면 이름 별칭이나 ID로 매칭하도록 보완
 - [ ] 실제 노선 경로, GPS 좌표, 차량 번호, 정류장별 도착 정보 확인
@@ -85,13 +86,13 @@ HTML, CSS, Vanilla JavaScript, Leaflet 1.9.4, OpenStreetMap, LocalStorage 및 �
 
 - 공공데이터포털에서 서울특별시 [노선정보조회](https://www.data.go.kr/data/15000193/openapi.do), [버스위치정보조회](https://www.data.go.kr/data/15000332/openapi.do), [버스도착정보조회](https://www.data.go.kr/data/15000314/openapi.do)를 각각 활용 신청한다. 현재 코드는 노선정보조회에서 경유 정류장도 가져온다.
 - 서울 열린데이터광장에서 [실시간 지하철 인증키](https://data.seoul.go.kr/together/mypage/actkeyMain.do)를 발급받는다. 사용하는 API는 [실시간 열차 위치정보](https://data.seoul.go.kr/dataList/OA-12601/A/1/datasetView.do)다.
-- 이 브라우저에 이미 저장된 키가 있으면 페이지를 열 때 사용한다. 저장된 키가 없는 브라우저에서는 가상 데이터가 표시된다.
+- 공개 페이지는 Cloudflare Worker를 통해 자동 조회한다. 브라우저에는 Worker URL과 교통 데이터만 제공한다.
 - 실시간 지하철 요청은 기본 한도가 [하루 1,000회](https://data.seoul.go.kr/together/mypage/actkeyMain.do)다. 화면을 활성 상태로 계속 두면 30초 갱신만으로 시간당 약 120회를 사용한다.
 
 ## 8. 현재 제한사항
 
 - 가상 버스와 정류장 좌표는 테스트용이다.
-- 버스 실시간 모드의 성공 응답은 발급 키로 아직 검증하지 않았다. 정류장은 이름으로 우선 매칭하며 공식 ID와 반대편 정류장 별칭을 확인해야 한다.
+- 541번·4435번의 실시간 응답을 확인했다. 관심 정류장은 API의 정류장 이름과 확인된 별칭을 사용하며, 반대편 정류장 매칭은 추가 확인이 필요하다.
 - 2026년 12월 15일 21시 55분경, 버스 API 3개는 인증키 없는 HTTP 요청에 모두 HTTP 401을 반환했다. 지하철 공식 HTTP 공개 샘플은 3호선 열차 5건을 반환했다. 이 Mac에서 두 서비스의 HTTPS 주소는 응답 전 연결 시간 초과됐다. HTTP 검사에서는 개인 인증키를 사용하지 않았다.
 - 버스 방면은 API의 회차 정보가 있을 때 기점·회차점 기준으로 표시한다. 회차 정보를 확인할 수 없는 차량에는 노선 순번을 표시한다.
 - API 인증키는 저장소에 포함하지 않는다. 브라우저에 저장한 인증키는 해당 브라우저와 같은 사이트에서 실행되는 코드가 읽을 수 있다.
