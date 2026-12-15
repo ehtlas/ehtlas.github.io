@@ -1,0 +1,287 @@
+:root {
+    color-scheme: light dark;
+    --background: #f5f6f8;
+    --card: #fff;
+    --text: #202124;
+    --secondary: #5f636d;
+    --border: #e5e7eb;
+    --blue: #255fae;
+    --green: #1a7135;
+    --orange: #9b4507;
+    --route-blue: #3474cf;
+    --route-green: #29954b;
+    --line-orange: #ef7c1c;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: var(--background);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+}
+
+header, main {
+    max-width: 960px;
+    margin: auto;
+    padding-inline: 16px;
+}
+
+header {
+    padding-block: 24px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+h1 {
+    margin: 6px 0;
+    font-size: 26px;
+    letter-spacing: -1px;
+}
+
+h2 {
+    margin: 0 0 14px;
+    font-size: 20px;
+}
+
+.subtitle {
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--secondary);
+}
+
+.description {
+    color: var(--secondary);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.swipe-help { display: none; margin: 0 0 8px; }
+
+.card {
+    min-width: 0;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+    margin-bottom: 14px;
+}
+
+.status-bar {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    font-size: 12px;
+    color: var(--secondary);
+    padding: 10px 2px 16px;
+}
+
+.blue { color: var(--blue); }
+.green { color: var(--green); }
+.orange { color: var(--orange); }
+
+.legend {
+    display: flex;
+    gap: 20px;
+    font-size: 13px;
+    margin: 12px 0;
+}
+
+#busMap {
+    width: 100%;
+    height: 380px;
+    border-radius: 12px;
+    background: #e8eae8;
+    overflow: hidden;
+    isolation: isolate;
+    color-scheme: light;
+}
+
+.bus-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.line-scroll { overflow-x: auto; padding-bottom: 6px; }
+.line-scroll:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
+.bus-line.route-541 { --line-color: var(--route-blue); --label-color: var(--blue); }
+.bus-line.route-4435 { --line-color: var(--route-green); --label-color: var(--green); }
+
+.bus-direction + .bus-direction { margin-top: 14px; }
+
+.bus-direction h3 {
+    margin: 0 0 8px;
+    color: var(--label-color);
+    font-size: 12px;
+}
+
+.stop-strip, .station-strip {
+    display: grid;
+    grid-auto-flow: column;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+
+.stop-strip { grid-auto-columns: minmax(100px, 1fr); }
+.stop-cell {
+    grid-row: 1;
+    min-width: 0;
+    text-align: center;
+    padding-bottom: 6px;
+    overflow-wrap: anywhere;
+}
+
+.stop-name { display: block; font-size: 13px; font-weight: 600; }
+.stop-id { display: block; margin-top: 3px; color: var(--secondary); font-size: 11px; }
+.bus-vehicles, .station-vehicles { display: grid; gap: 3px; justify-items: center; }
+
+.first-arrival { margin-top: 6px; font-size: 16px; font-weight: 700; }
+
+.second-arrival {
+    margin-top: 4px;
+    font-size: 12px;
+    color: var(--secondary);
+}
+
+.bus-marker {
+    border: 2px solid white;
+    border-radius: 8px;
+    color: white;
+    padding: 5px 8px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 700;
+    box-shadow: 0 2px 6px #0003;
+}
+
+.bus-marker.route-541 { background: var(--route-blue); }
+.bus-marker.route-4435 { background: var(--route-green); }
+
+.subway-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--orange);
+    margin-bottom: 10px;
+}
+
+.station-strip {
+    --line-color: var(--line-orange);
+    grid-auto-columns: minmax(62px, 1fr);
+    grid-template-rows: minmax(24px, auto) auto minmax(24px, auto);
+    gap: 6px 0;
+}
+
+.station-column {
+    grid-row: 1 / -1;
+    display: grid;
+    grid-template-rows: 44px auto 44px;
+    grid-template-rows: subgrid;
+    min-width: 0;
+    text-align: center;
+}
+
+.station-track {
+    position: relative;
+    padding: 16px 4px 2px;
+}
+
+.station-track::before, .station-track::after {
+    position: absolute;
+    content: "";
+    background: var(--line-color);
+}
+
+.station-track::before { inset: 4px 0 auto; height: 3px; }
+li:first-child > .station-track::before { left: 50%; }
+li:last-child > .station-track::before { right: 50%; }
+.station-track::after {
+    top: 0;
+    left: 50%;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    transform: translateX(-50%);
+}
+
+.station-highlight { color: var(--orange); }
+.station-highlight::after {
+    box-sizing: border-box;
+    top: -2px;
+    width: 15px;
+    height: 15px;
+    border: 2px solid var(--line-color);
+    background: radial-gradient(circle, var(--card) 2px, var(--line-color) 2px 3.5px, var(--card) 3.5px);
+}
+
+.train, .bus-chip {
+    display: inline-block;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    padding: 4px 6px;
+    border-radius: 5px;
+    background: var(--orange);
+    color: var(--card);
+    font-size: 11px;
+}
+
+.bus-chip { background: var(--label-color); }
+.station-vehicles:first-child { align-content: end; }
+
+button {
+    min-height: 44px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    background: var(--card);
+    color: var(--text);
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+button:active, button:disabled { opacity: 0.6; }
+summary { cursor: pointer; font-weight: 600; }
+
+footer {
+    padding: 24px;
+    color: var(--secondary);
+    text-align: center;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+footer a { color: inherit; }
+
+@media (max-width: 940px) {
+    .swipe-help { display: block; }
+}
+
+@media (max-width: 600px) {
+    .bus-grid { grid-template-columns: 1fr; gap: 0; }
+    #busMap { height: 300px; }
+    h1 { font-size: 22px; }
+    .card { padding: 14px; }
+    .station-strip { grid-auto-columns: max(42px, calc(100% / 6)); }
+    .station-column .stop-name { font-size: 12px; overflow-wrap: anywhere; }
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --background: #151619;
+        --card: #202226;
+        --text: #f0f0f0;
+        --secondary: #b0b2ba;
+        --border: #35373d;
+        --blue: #86b5ff;
+        --green: #71cf8a;
+        --orange: #ffc07e;
+    }
+}

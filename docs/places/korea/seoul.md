@@ -11,6 +11,7 @@ icon: lucide/map-pin
 <div class="info-button-row" markdown>
 
 [:lucide-utensils: 음식](seoul-food.md){ .info-button }
+[:lucide-train-front: 실시간 출퇴근 교통](/commute/){ .info-button }
 
 </div>
 

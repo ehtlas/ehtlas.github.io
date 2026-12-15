@@ -1,0 +1,914 @@
+
+/* ========================================
+   My Commute V3
+   GitHub Pages 기반 개인 교통 대시보드
+======================================== */
+
+// 1. 기본 설정
+
+const CONFIG = {
+    refreshInterval: 30000,
+
+    mapCenter: [37.473, 127.025],
+    mapZoom: 13,
+
+    busBase:
+        "https://ws.bus.go.kr/api/rest",
+
+    subwayBase:
+        "https://swopenapi.seoul.go.kr/api/subway",
+
+    routes: {
+        "541": {
+            color: "#3474cf",
+            stops: [
+                "서초아트자이아파트",
+                "형촌마을입구"
+            ]
+        },
+
+        "4435": {
+            color: "#29954b",
+            stops: [
+                "서초아트자이아파트",
+                "형촌마을입구",
+                "서울교대사거리"
+            ]
+        }
+    },
+
+    subwayStations: [
+        "압구정",
+        "신사",
+        "잠원",
+        "고속터미널",
+        "교대",
+        "남부터미널",
+        "양재",
+        "매봉",
+        "도곡",
+        "대치",
+        "학여울",
+        "대청",
+        "일원",
+        "수서"
+    ]
+};
+
+const $ = id => document.getElementById(id);
+function savedKey(name) {
+    try {
+        return localStorage.getItem(`ehtlas.commute.${name}`) || "";
+    } catch {
+        return "";
+    }
+}
+
+const busKey = savedKey("busKey");
+const subwayKey = savedKey("subwayKey");
+const demoMode = !busKey && !subwayKey;
+
+let map;
+const busLayers = {};
+const routeLayers = {};
+const stopLayers = {};
+const routeCache = {};
+const busMetadata = {};
+let fittedStops = false;
+let mapUnavailable = false;
+let timer;
+let activeRefresh;
+let latestResults = [];
+
+
+// 2. 지도 초기화
+
+function initMap() {
+    if (!window.L) {
+        mapUnavailable = true;
+        $("busMap").hidden = true;
+        return;
+    }
+
+    map = L.map("busMap").setView(
+        CONFIG.mapCenter,
+        CONFIG.mapZoom
+    );
+
+    L.tileLayer(
+        "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+        {
+            maxZoom: 19,
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        }
+    ).addTo(map);
+
+    for (const route of Object.keys(CONFIG.routes)) {
+        busLayers[route] = L.layerGroup().addTo(map);
+        routeLayers[route] = L.layerGroup().addTo(map);
+        stopLayers[route] = L.layerGroup().addTo(map);
+    }
+}
+
+
+// 3. API 호출 공통 함수
+
+async function fetchData(url, refreshSignal, readBody = response => response.json()) {
+    // Follow-up requests must also stop when the page leaves the foreground.
+    if (document.hidden || refreshSignal.aborted) {
+        throw new DOMException("조회 중단", "AbortError");
+    }
+
+    const request = new AbortController();
+    const cancel = () => request.abort();
+    const timeout = setTimeout(cancel, 15000);
+    refreshSignal.addEventListener("abort", cancel, { once: true });
+
+    try {
+        const response = await fetch(url, {
+            cache: "no-store",
+            redirect: "error",
+            referrerPolicy: "no-referrer",
+            signal: request.signal
+        });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return await readBody(response);
+    } finally {
+        clearTimeout(timeout);
+        refreshSignal.removeEventListener("abort", cancel);
+    }
+}
+
+async function readBusResponse(response) {
+    const body = (await response.text()).trim();
+    if (!body.startsWith("<")) return JSON.parse(body);
+
+    const xml = new DOMParser().parseFromString(body, "application/xml");
+    if (xml.querySelector("parsererror") || xml.documentElement.localName !== "ServiceResult") {
+        throw new Error("버스 API XML 응답 오류");
+    }
+
+    return {
+        msgHeader: {
+            headerCd: xml.querySelector("msgHeader > headerCd")?.textContent.trim()
+        },
+        msgBody: {
+            itemList: [...xml.querySelectorAll("msgBody > itemList")].map(item =>
+                Object.fromEntries([...item.children].map(field => [field.localName, field.textContent.trim()]))
+            )
+        }
+    };
+}
+
+async function busAPI(path, params, signal, { json = true } = {}) {
+    if (!busKey) {
+        throw new Error("버스 API 인증키 필요");
+    }
+
+    const url = new URL(`${CONFIG.busBase}/${path}`);
+
+    url.searchParams.set(
+        "serviceKey",
+        busKey
+    );
+
+    if (json) url.searchParams.set("resultType", "json");
+
+    for (const [key, value] of Object.entries(params)) {
+        url.searchParams.set(key, value);
+    }
+
+    const data = await fetchData(url, signal, readBusResponse);
+
+    const header = data.msgHeader;
+
+    if (!header || !["0", "4"].includes(String(header.headerCd))) {
+        throw new Error("버스 API 응답 오류");
+    }
+
+    const items = data.msgBody?.itemList;
+
+    if (!items) return [];
+
+    return Array.isArray(items) ? items : [items];
+}
+
+
+// 4. 버스 노선 ID 조회
+
+async function getRouteId(routeNumber, signal) {
+    if (routeCache[routeNumber]) {
+        return routeCache[routeNumber];
+    }
+
+    const routes = await busAPI(
+        "busRouteInfo/getBusRouteList",
+        { strSrch: routeNumber },
+        signal
+    );
+
+    const route = routes.find(
+        item => String(item.busRouteNm) === routeNumber
+    );
+
+    if (!route) {
+        throw new Error(`${routeNumber}번 노선 조회 실패`);
+    }
+
+    routeCache[routeNumber] = route.busRouteId;
+
+    return route.busRouteId;
+}
+
+
+// 5. 실시간 버스 위치 조회
+
+async function getBusPositions(routeId, signal) {
+    const items = await busAPI(
+        "buspos/getBusPosByRtid",
+        { busRouteId: routeId },
+        signal
+    );
+
+    return items.map(item => ({
+        id: item.vehId,
+        number: item.plainNo,
+        lat: Number(item.gpsY),
+        lng: Number(item.gpsX),
+        sequence: Number(item.sectOrd),
+        nextStopId: item.nextStId,
+        turnaroundId: item.trnstnid,
+        direction: item.sectOrd
+            ? `방향 미확인 · 노선 순번 ${item.sectOrd}`
+            : "방향 확인 필요"
+    })).filter(item => item.id || item.number || hasCoordinates(item));
+}
+
+
+// 6. 버스 노선 경로 조회
+
+async function getRoutePath(routeId, signal) {
+    const items = await busAPI(
+        "busRouteInfo/getRoutePath",
+        { busRouteId: routeId },
+        signal
+    );
+
+    return items.map(item => [
+        Number(item.gpsY),
+        Number(item.gpsX)
+    ]).filter(point =>
+        point.every(Number.isFinite) &&
+        point[0] !== 0 &&
+        point[1] !== 0
+    );
+}
+
+
+// 7. 관심 정류장 검색
+
+function normalizeName(value) {
+    return String(value || "")
+        .replace(/\s/g, "")
+        .replace(/[·.,()]/g, "");
+}
+
+async function getRouteStops(routeId, signal) {
+    const stops = await busAPI(
+        "busRouteInfo/getStaionByRoute",
+        { busRouteId: routeId },
+        signal
+    );
+
+    return stops;
+}
+
+function getDirectionKey(sequence, turnaround) {
+    if (!Number.isFinite(sequence) || sequence <= 0 || !turnaround) return "unknown";
+    return sequence <= turnaround ? "out" : "back";
+}
+
+const directionLabels = { out: "회차점 방면", back: "기점 방면", unknown: "방향 미확인" };
+
+function matchingStops(stops, routeNumber) {
+    const targets = CONFIG.routes[routeNumber].stops;
+
+    return stops.filter(stop =>
+        targets.some(target => {
+            const name = normalizeName(stop.stationNm);
+
+            return name.includes(
+                normalizeName(target)
+            );
+        })
+    );
+}
+
+
+// 8. 정류장별 도착 예정 정보
+
+async function getArrival(routeId, stop, signal) {
+    if (!stop.station || !stop.seq) throw new Error("정류장 ID 확인 필요");
+    const items = await busAPI(
+        "arrive/getArrInfoByRoute",
+        {
+            stId: stop.station,
+            busRouteId: routeId,
+            ord: stop.seq
+        },
+        signal,
+        { json: false }
+    );
+
+    const arrival = items[0] || {};
+
+    return {
+        first: arrival.arrmsg1 || "정보 없음",
+        second: arrival.arrmsg2 || "정보 없음"
+    };
+}
+
+
+// 9. 노선별 데이터 통합
+
+async function loadBus(routeNumber, signal) {
+    let routeId;
+    try {
+        routeId = await getRouteId(routeNumber, signal);
+    } catch {
+        throw new Error(busKey ? "버스 노선 조회 실패 · 인증키 및 API 연결 확인" : "버스 API 인증키 필요");
+    }
+    const metadata = busMetadata[routeNumber] ??= {};
+
+    const [positions, path, stops] = await Promise.allSettled([
+        getBusPositions(routeId, signal),
+        metadata.path ?? getRoutePath(routeId, signal),
+        metadata.stops ?? getRouteStops(routeId, signal)
+    ]);
+
+    const errors = [];
+    if (positions.status === "rejected") errors.push("차량 위치 조회 실패");
+    if (path.status === "rejected") errors.push("노선 경로 조회 실패");
+    else if (path.value.length) metadata.path = path.value;
+    if (stops.status === "rejected") errors.push("정류장 조회 실패");
+    else if (stops.value.length) metadata.stops = stops.value;
+
+    const routeStops = metadata.stops ?? [];
+    const targets = matchingStops(routeStops, routeNumber);
+    const turnaroundId = routeStops.find(stop => stop.trnstnid)?.trnstnid ||
+        (positions.status === "fulfilled" && positions.value.find(bus => bus.turnaroundId)?.turnaroundId);
+    const isTurnaround = stop => stop.transYn === "Y" ||
+        (turnaroundId && String(stop.station) === String(turnaroundId));
+    const turnaround = Number(routeStops.find(isTurnaround)?.seq);
+    if (stops.status === "fulfilled" && !targets.length) errors.push("관심 정류장 매칭 필요");
+    const arrivalResults = await Promise.allSettled(targets.map(stop => getArrival(routeId, stop, signal)));
+    if (arrivalResults.some(result => result.status === "rejected")) errors.push("일부 도착 정보 조회 실패");
+    const arrivals = targets.map((stop, index) => {
+        const result = arrivalResults[index];
+        const stopId = stop.arsId && stop.arsId !== "0" ? stop.arsId : stop.stationNo || stop.station;
+        const sequence = Number(stop.seq);
+        const directionKey = getDirectionKey(sequence, turnaround);
+        return {
+            name: stop.stationNm,
+            sequence,
+            directionKey,
+            stopId,
+            internalId: stop.station,
+            direction: stop.direction || directionLabels[directionKey],
+            lat: Number(stop.gpsY),
+            lng: Number(stop.gpsX),
+            first: result.status === "fulfilled" ? result.value.first : "조회 실패",
+            second: result.status === "fulfilled" ? result.value.second : "다음 차량 정보 없음"
+        };
+    });
+    return {
+        buses: positions.status === "fulfilled"
+            ? positions.value.map(bus => {
+                const directionKey = getDirectionKey(bus.sequence, turnaround);
+                return { ...bus, directionKey, direction: directionKey === "unknown" ? bus.direction : directionLabels[directionKey] };
+            }) : [],
+        path: metadata.path ?? [],
+        arrivals,
+        errors,
+        updated: positions.status === "fulfilled" || arrivalResults.some(result => result.status === "fulfilled")
+    };
+}
+
+
+// 10. 지하철 실시간 위치 조회
+
+async function loadSubway(signal) {
+    if (!subwayKey) {
+        throw new Error("지하철 API 인증키 필요");
+    }
+
+    const key = encodeURIComponent(subwayKey);
+
+    const line = encodeURIComponent("3호선");
+
+    const url =
+        `${CONFIG.subwayBase}/${key}` +
+        `/json/realtimePosition/0/100/${line}`;
+
+    let data;
+    try {
+        data = await fetchData(url, signal);
+    } catch {
+        throw new Error("지하철 API 연결 확인");
+    }
+
+    if (data.errorMessage?.code === "INFO-200") return [];
+
+    if (!Array.isArray(data.realtimePositionList)) {
+        throw new Error("지하철 응답 확인 필요");
+    }
+
+    const states = {
+        "0": "진입",
+        "1": "도착",
+        "2": "출발",
+        "3": "전역 출발"
+    };
+
+    return data.realtimePositionList.map(train => ({
+        id: train.trainNo,
+
+        station: train.statnNm,
+
+        direction: { "0": "up", "1": "down" }[train.updnLine],
+
+        state: states[train.trainSttus] || "상태 미상",
+
+        destination: train.statnTnm || ""
+    })).filter(train =>
+        CONFIG.subwayStations.includes(train.station) && train.direction
+    );
+}
+
+
+// 11. 안전한 HTML 문자열 처리
+
+function escapeHTML(value) {
+    const span = document.createElement("span");
+    span.textContent = String(value ?? "");
+    return span.innerHTML;
+}
+
+
+// 12. 지도에 버스 표시
+
+function renderBusMap(routeNumber, data) {
+    if (!map) return;
+
+    const color = CONFIG.routes[routeNumber].color;
+
+    const busLayer = busLayers[routeNumber];
+    const routeLayer = routeLayers[routeNumber];
+
+    if (data.buses !== null) {
+        busLayer.clearLayers();
+
+        for (const bus of data.buses.filter(hasCoordinates)) {
+            const icon = L.divIcon({
+                className: "",
+                html: `
+                    <div class="bus-marker route-${routeNumber}">
+                        ${routeNumber}
+                    </div>
+                `,
+                iconSize: [48, 28],
+                iconAnchor: [24, 14]
+            });
+
+            L.marker(
+                [bus.lat, bus.lng],
+                { icon, title: `${routeNumber}번 · ${bus.number || bus.id || "차량 번호 미확인"} · ${bus.direction}` }
+            ).bindPopup(`
+                <b>${routeNumber}번</b><br>
+                차량: ${escapeHTML(bus.number || bus.id || "번호 미확인")}<br>
+                ${escapeHTML(bus.direction)}
+            `).addTo(busLayer);
+        }
+    }
+
+    if (data.path !== null) {
+        routeLayer.clearLayers();
+
+        if (data.path.length > 1) {
+            L.polyline(data.path, {
+                color,
+                weight: 4,
+                opacity: 0.65
+            }).addTo(routeLayer);
+        }
+
+    }
+
+    stopLayers[routeNumber].clearLayers();
+    for (const stop of data.arrivals.filter(hasCoordinates)) {
+        L.circleMarker([stop.lat, stop.lng], {
+            radius: 6,
+            color,
+            fillColor: "white",
+            fillOpacity: 1,
+            weight: 3
+        }).bindPopup(`
+            <b>${escapeHTML(stop.name)}</b><br>
+            ${routeNumber}번 · ${escapeHTML(stop.direction)}<br>
+            ${escapeHTML(stop.first)}
+        `).addTo(stopLayers[routeNumber]);
+    }
+}
+
+function hasCoordinates(stop) {
+    return Number.isFinite(stop.lat) && Number.isFinite(stop.lng) &&
+        stop.lat !== 0 && stop.lng !== 0;
+}
+
+function fitInterestStops(results) {
+    if (!map || fittedStops || !$("mapDetails").open) return;
+    const points = results.slice(0, 2).flatMap(result => result.status === "fulfilled"
+        ? result.value.arrivals.filter(hasCoordinates).map(stop => [stop.lat, stop.lng])
+        : []);
+    if (!points.length) return;
+    map.fitBounds(points, { padding: [32, 32], maxZoom: 15 });
+    fittedStops = true;
+}
+
+
+// 13. 버스 도착 정보 표시
+
+function renderBusLine(routeNumber, data) {
+    const container = $(`bus${routeNumber}`);
+    const left = container.scrollLeft;
+    const directions = data.demo
+        ? { out: "방향 A →", back: "← 방향 B", unknown: "방향 미확인" }
+        : { out: "회차점 방면 →", back: "← 기점 방면", unknown: "방향 미확인" };
+    const placed = new Set();
+    const lanes = Object.entries(directions).map(([key, label]) => {
+        const stops = data.arrivals.filter(stop => stop.directionKey === key)
+            .sort((a, b) => a.sequence - b.sequence);
+        if (!stops.length) return "";
+        const buses = data.buses.filter(bus => bus.directionKey === key);
+        const cards = stops.map((stop, index) => {
+            const previous = stops[index - 1]?.sequence ?? stop.sequence - 1;
+            const vehicles = key === "unknown" ? [] : buses.filter(bus => {
+                if (bus.nextStopId && stops.some(target => String(target.internalId) === String(bus.nextStopId))) {
+                    return String(stop.internalId) === String(bus.nextStopId);
+                }
+                return bus.sequence > previous && bus.sequence <= stop.sequence;
+            });
+            vehicles.forEach(bus => placed.add(bus));
+            return `
+                <li class="stop-cell">
+                    <div class="station-track">
+                        <span class="stop-name">${escapeHTML(stop.name)}</span>
+                        ${stop.stopId ? `<span class="stop-id">${escapeHTML(stop.stopId)}</span>` : ""}
+                    </div>
+                    <div class="first-arrival">${escapeHTML(stop.first)}</div>
+                    <div class="second-arrival">다음 차량 · ${escapeHTML(stop.second)}</div>
+                    ${vehicles.length ? `<div class="bus-vehicles">${vehicles.map(busChip).join("")}</div>` : ""}
+                </li>`;
+        });
+        if (key === "back") cards.reverse();
+        return `<section class="bus-direction"><h3>${label}</h3><ol class="stop-strip">${cards.join("")}</ol></section>`;
+    }).join("");
+
+    const otherBuses = data.buses.filter(bus => !placed.has(bus));
+    container.innerHTML = (lanes || '<p class="description">도착 정보 없음</p>') +
+        (otherBuses.length ? `<p class="description">노선도 밖 또는 위치 미확인 차량 · ${otherBuses.length}대</p>` : "");
+    if (placed.size) {
+        container.insertAdjacentHTML("beforeend", '<p class="description">차량 번호는 해당 정류장 접근 구간에 표시</p>');
+    }
+
+    if (data.errors?.length) {
+        const message = document.createElement("p");
+        message.className = "description";
+        message.textContent = data.errors.join(" · ");
+        container.appendChild(message);
+    }
+    container.scrollLeft = left;
+}
+
+function busChip(bus) {
+    return `<span class="bus-chip">${escapeHTML(bus.number || bus.id || "번호 미확인")}</span>`;
+}
+
+
+// 14. 지하철 노선도 표시
+
+function renderSubway(trains) {
+    const trainHTML = train => `
+        <span class="train">
+            ${escapeHTML(train.id)}
+            ${escapeHTML(train.state)}
+            ${train.destination ? `<br>${escapeHTML(train.destination)}행` : ""}
+        </span>
+    `;
+
+    const container = $("subwayLine");
+    const firstRender = !container.querySelector(".station-strip");
+    const left = container.scrollLeft;
+    const stations = CONFIG.subwayStations.map(station => {
+            const highlighted = station === "교대" || station === "남부터미널";
+
+            const up = trains.filter(train =>
+                train.station === station &&
+                train.direction === "up"
+            );
+
+            const down = trains.filter(train =>
+                train.station === station &&
+                train.direction === "down"
+            );
+
+            return `
+                <li class="station-column" data-station="${station}">
+                    <div class="station-vehicles" aria-label="압구정 방면">
+                        ${up.map(trainHTML).join("")}
+                    </div>
+
+                    <div class="station-track stop-name${highlighted ? " station-highlight" : ""}">
+                        ${station}
+                    </div>
+
+                    <div class="station-vehicles" aria-label="수서 방면">
+                        ${down.map(trainHTML).join("")}
+                    </div>
+                </li>
+            `;
+        }).join("");
+    container.innerHTML = `<ol class="station-strip">${stations}</ol>`;
+    container.scrollLeft = left;
+
+    if (firstRender) {
+        requestAnimationFrame(() => {
+            if (container.scrollLeft !== 0) return;
+            const start = container.querySelector('[data-station="교대"]');
+            const end = container.querySelector('[data-station="대치"]');
+            const bounds = container.getBoundingClientRect();
+            if (end.getBoundingClientRect().right > bounds.right) {
+                container.scrollLeft = start.getBoundingClientRect().left - bounds.left;
+            }
+        });
+    }
+}
+
+
+// 15. 가상 버스 데이터
+// 실제 지리 및 정류장 좌표가 아님.
+
+function demoBus(routeNumber) {
+    const demoPath = [
+        [37.450, 127.035],
+        [37.457, 127.032],
+        [37.468, 127.026],
+        [37.480, 127.019],
+        [37.493, 127.014]
+    ];
+
+    const offset = routeNumber === "541" ? 0 : 0.008;
+
+    const path = demoPath.map(([lat, lng]) => [
+        lat,
+        lng + offset
+    ]);
+
+    const phase = Math.floor(Date.now() / 30000);
+
+    const buses = [0, 1, 2].map((_, i) => {
+        const reverse = i % 2 === 1;
+        const index = reverse
+            ? path.length - 1 - (phase % (path.length - 1))
+            : (phase + i * 2) % path.length;
+        const [lat, lng] = reverse
+            ? path[index].map((coordinate, axis) => (coordinate + path[index - 1][axis]) / 2)
+            : path[index];
+
+        return {
+            id: `DEMO-${i + 1}`,
+            number: `가상 차량 ${i + 1}`,
+            lat,
+            lng,
+            sequence: reverse
+                ? CONFIG.routes[routeNumber].stops.length + 1 + phase % CONFIG.routes[routeNumber].stops.length
+                : 1 + (phase + i) % CONFIG.routes[routeNumber].stops.length,
+            directionKey: reverse ? "back" : "out",
+            direction: reverse ? "가상 방향 B" : "가상 방향 A"
+        };
+    });
+
+    const arrivals =
+        CONFIG.routes[routeNumber].stops.flatMap(
+            (name, i) => {
+
+                const index = Math.min(i * 2, 4);
+
+                return ["방향 A", "방향 B"].map(
+                    (direction, j) => ({
+                        name,
+                        direction,
+                        sequence: j ? CONFIG.routes[routeNumber].stops.length * 2 - i : i + 1,
+                        directionKey: j ? "back" : "out",
+                        first: `${3 + i * 3 + j}분`,
+                        second: `${11 + i * 2 + j}분`,
+                        lat: path[index][0],
+                        lng: path[index][1] + (j ? 0.00035 : -0.00035)
+                    })
+                );
+            }
+        );
+
+    return {
+        buses,
+        path,
+        arrivals,
+        errors: [],
+        updated: true,
+        demo: true
+    };
+}
+
+
+// 16. 가상 지하철 데이터
+
+function demoSubway() {
+    const phase = Math.floor(Date.now() / 30000);
+
+    return Array.from({ length: 6 }, (_, i) => {
+        const index = (phase + i * 3) % 14;
+
+        return {
+            id: `D${i + 1}`,
+
+            station: CONFIG.subwayStations[index],
+
+            direction: i % 2 === 0
+                ? "up" : "down",
+
+            state: ["진입", "도착", "출발"][i % 3]
+        };
+    });
+}
+
+
+// 17. 전체 데이터 동시 갱신
+
+async function refreshAll() {
+    if (document.hidden || (activeRefresh && !activeRefresh.signal.aborted)) return;
+    const refresh = new AbortController();
+    activeRefresh = refresh;
+    $("refreshBtn").disabled = true;
+    const mapMessages = [];
+    if (demoMode) mapMessages.push("가상 차량·정류장 위치");
+    if (mapUnavailable) mapMessages.push("지도를 불러오지 못했습니다.");
+    $("mapNotice").textContent = mapMessages.join(" · ");
+    $("mapNotice").hidden = mapMessages.length === 0;
+
+    $("status").textContent = demoMode
+        ? "가상 데이터 갱신 중"
+        : "실시간 데이터 조회 중";
+
+    try {
+        const results = await Promise.allSettled([
+            demoMode
+                ? demoBus("541")
+                : loadBus("541", refresh.signal),
+
+            demoMode
+                ? demoBus("4435")
+                : loadBus("4435", refresh.signal),
+
+            demoMode
+                ? demoSubway()
+                : loadSubway(refresh.signal)
+        ]);
+
+        if (refresh.signal.aborted) return;
+        latestResults = results;
+        const errors = [];
+
+        ["541", "4435"].forEach((route, i) => {
+            const result = results[i];
+
+            if (result.status === "fulfilled") {
+                renderBusMap(route, result.value);
+                renderBusLine(route, result.value);
+
+                if (result.value.errors.length) {
+                    errors.push(route);
+                }
+
+            } else {
+                busLayers[route]?.clearLayers();
+                routeLayers[route]?.clearLayers();
+                stopLayers[route]?.clearLayers();
+
+                $(`bus${route}`).textContent =
+                    "조회 실패: " + result.reason.message;
+
+                errors.push(route);
+            }
+        });
+
+        fitInterestStops(results);
+        if (results[2].status === "fulfilled") {
+            renderSubway(results[2].value);
+            if (!results[2].value.length) {
+                $("subwayLine").prepend(document.createTextNode("표시 구간 열차 정보 없음"));
+            }
+        } else {
+            renderSubway([]);
+
+            $("subwayLine").prepend(
+                document.createTextNode(results[2].reason.message)
+            );
+
+            errors.push("3호선");
+        }
+
+        const updated = results[2].status === "fulfilled" ||
+            results.slice(0, 2).some(result => result.status === "fulfilled" && result.value.updated);
+        if (updated) $("lastUpdated").textContent =
+            "마지막 성공 " + new Date().toLocaleTimeString(
+                "ko-KR",
+                {
+                    hour12: false,
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    second: "2-digit",
+                    timeZone: "Asia/Seoul"
+                }
+            );
+
+        $("status").textContent = demoMode
+            ? "DEMO · 가상 데이터"
+            : errors.length
+                ? `${updated ? "일부 조회 실패" : "조회 실패"} · ${errors.join(", ")}`
+                : "실시간 API 조회 완료";
+
+    } catch {
+        $("status").textContent = "갱신 오류";
+
+        // API 인증키가 콘솔에 출력되지 않도록 주의
+    } finally {
+        if (activeRefresh === refresh) {
+            activeRefresh = undefined;
+            $("refreshBtn").disabled = false;
+        }
+    }
+}
+
+
+// 18. 자동 갱신 제어
+
+function startTimer() {
+    clearInterval(timer);
+
+    if (!document.hidden) {
+        timer = setInterval(
+            refreshAll,
+            CONFIG.refreshInterval
+        );
+    }
+}
+
+function pause() {
+    clearInterval(timer);
+    activeRefresh?.abort();
+}
+
+document.addEventListener(
+    "visibilitychange",
+    () => {
+        if (document.hidden) {
+            pause();
+        } else {
+            refreshAll();
+            startTimer();
+        }
+    }
+);
+window.addEventListener("pagehide", pause);
+window.addEventListener("pageshow", event => {
+    if (event.persisted) {
+        refreshAll();
+        startTimer();
+    }
+});
+
+
+// 19. 웹사이트 실행
+
+document.addEventListener("DOMContentLoaded", () => {
+    initMap();
+    renderSubway([]);
+    $("mapDetails").addEventListener("toggle", () => {
+        if (!$("mapDetails").open || !map) return;
+        map.invalidateSize({ pan: false });
+        fitInterestStops(latestResults);
+    });
+    $("refreshBtn").addEventListener("click", refreshAll);
+    refreshAll();
+    startTimer();
+});
