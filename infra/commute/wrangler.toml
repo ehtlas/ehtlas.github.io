@@ -1,0 +1,11 @@
+name = "ehtlas-commute"
+main = "worker.mjs"
+compatibility_date = "2026-12-15"
+workers_dev = true
+preview_urls = false
+
+[vars]
+SITE_ORIGIN = "https://ehtlas.github.io"
+
+[secrets]
+required = ["SEOUL_SUBWAY_KEY", "SEOUL_BUS_KEY"]
