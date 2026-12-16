@@ -133,15 +133,15 @@ h2 {
     background: var(--northbound-blue);
 }
 .northbound-track::after {
-    bottom: -5px;
+    top: -5px;
     z-index: 1;
     border: 5px solid transparent;
-    border-top: 6px solid var(--northbound-blue);
-    border-bottom: 0;
+    border-bottom: 6px solid var(--northbound-blue);
+    border-top: 0;
 }
 .northbound-stop:first-child .northbound-track::before { top: 50%; }
 .northbound-stop:last-child .northbound-track::before { bottom: 50%; }
-.northbound-stop:last-child .northbound-track::after { content: none; }
+.northbound-stop:first-child .northbound-track::after { content: none; }
 
 .northbound-track > span {
     z-index: 1;
@@ -156,7 +156,7 @@ h2 {
     font-weight: 700;
     box-shadow: 0 0 0 3px var(--card);
 }
-.northbound-stop:last-child .northbound-track > span {
+.northbound-destination .northbound-track > span {
     box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--northbound-blue);
 }
 .northbound-info { align-self: center; padding: 4px 8px 4px 0; min-width: 0; }
@@ -171,12 +171,11 @@ h2 {
     white-space: nowrap;
 }
 .northbound-copy:hover { background: var(--background); }
-.northbound-terminus {
+.northbound-destination {
     border: 1px dashed var(--blue);
     border-radius: 12px;
     background: color-mix(in srgb, var(--blue) 7%, var(--card));
 }
-.northbound-tag { color: var(--blue); font-size: 11px; font-weight: 700; }
 .northbound-info .first-arrival { font-size: 14px; }
 .northbound-info .bus-vehicles { display: flex; flex-wrap: wrap; margin-top: 5px; }
 .northbound-copy-status { margin: 0; color: var(--blue); font-size: 12px; }
@@ -185,9 +184,10 @@ h2 {
 .racket-intro { margin: -6px 0 14px; }
 
 .racket-diagram {
-    --racket-blue: #2563eb;
-    --racket-green: #059669;
-    --racket-purple: #7c3aed;
+    --racket-outbound: #166534;
+    --racket-return: #198446;
+    --racket-loop: #047857;
+    --label-color: var(--green);
     --racket-pair-size: 48px;
     --racket-loop-width: clamp(58px, 22%, 132px);
     --racket-loop-dot: 26px;
@@ -213,8 +213,7 @@ h2 {
 }
 
 .racket-directions span { grid-row: 1; padding-inline: 10px; }
-.racket-directions .racket-left { color: var(--blue); }
-.racket-directions .racket-right { color: var(--green); }
+.racket-directions { color: var(--green); }
 
 .racket-trunk {
     position: relative;
@@ -229,7 +228,7 @@ h2 {
     inset: 25px auto 0 50%;
     transform: translateX(-50%);
     width: calc(var(--racket-rail) * 2);
-    background: linear-gradient(to right, var(--racket-blue) 50%, var(--racket-green) 50%);
+    background: linear-gradient(to right, var(--racket-outbound) 50%, var(--racket-return) 50%);
 }
 
 .racket-label {
@@ -248,6 +247,7 @@ h2 {
     margin-top: 4px;
 }
 .racket-left .bus-vehicles { justify-content: flex-end; }
+.racket-label .bus-chip { font-weight: 700; }
 
 .racket-pair {
     z-index: 1;
@@ -263,8 +263,8 @@ h2 {
 }
 
 .racket-pair span { flex: 1; display: grid; place-items: center; color: #fff; }
-.racket-pair span:first-child { background: var(--racket-blue); }
-.racket-pair span:last-child { background: var(--racket-green); color: #061f17; }
+.racket-pair span:first-child { background: var(--racket-outbound); }
+.racket-pair span:last-child { background: var(--racket-return); }
 
 .racket-loop { position: relative; padding-block: 13px; }
 .racket-loop .racket-row {
@@ -281,7 +281,7 @@ h2 {
     left: 50%;
     transform: translateX(-50%);
     width: calc(var(--racket-loop-width) + var(--racket-rail));
-    border: var(--racket-rail) solid var(--racket-purple);
+    border: var(--racket-rail) solid var(--racket-loop);
     border-radius: 24px;
 }
 
@@ -290,8 +290,8 @@ h2 {
     top: 33%;
     width: 10px;
     height: 10px;
-    border-top: 3px solid var(--racket-purple);
-    border-right: 3px solid var(--racket-purple);
+    border-top: 3px solid var(--racket-loop);
+    border-right: 3px solid var(--racket-loop);
 }
 .racket-loop-track i:nth-child(1) { left: -8px; transform: rotate(-45deg); }
 .racket-loop-track i:nth-child(2) { right: -8px; transform: rotate(135deg); }
@@ -310,7 +310,7 @@ h2 {
     aspect-ratio: 1;
     border: 2px solid var(--card);
     border-radius: 50%;
-    background: var(--racket-purple);
+    background: var(--racket-loop);
     color: #fff;
     font-size: 11px;
     font-weight: 700;
