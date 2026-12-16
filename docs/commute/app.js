@@ -457,18 +457,17 @@ async function loadSubway(signal) {
     })).filter(train =>
         CONFIG.subwayStations.includes(train.station) && train.direction
     );
-    return { trains, dailyLimit: data.dailyLimit };
+    return { trains, dailyLimit: data.dailyLimit, scheduledPause: data.scheduledPause };
 }
 
-function renderSubwayLimit(limit) {
+function renderSubwayPause({ dailyLimit, scheduledPause } = {}) {
     const notice = $("subwayLimitNotice");
-    notice.hidden = !limit;
-    if (!limit) {
-        notice.textContent = "";
-        return;
-    }
-    const message = `3호선 API 일일 한도(${limit.calls}회)에 도달했습니다. 서울 시간 자정에 조회가 다시 시작됩니다.`;
-    const last = limit.fetchedAt ? " 아래는 마지막 열차 정보입니다." : "";
+    const pause = dailyLimit ?? scheduledPause;
+    notice.hidden = !pause;
+    const message = dailyLimit
+        ? `오늘 3호선 조회를 종료했습니다. 일일 한도(${dailyLimit.calls}회)에 도달했으며 내일 오전 6시(서울 시간)에 다시 시작합니다.`
+        : scheduledPause ? "3호선은 오늘 오전 6시(서울 시간)부터 조회를 시작합니다." : "";
+    const last = pause?.fetchedAt ? " 아래는 마지막 열차 정보입니다." : "";
     if (notice.textContent !== message + last) notice.textContent = message + last;
 }
 
@@ -802,14 +801,15 @@ async function refreshAll() {
         const subway = (subwayDemo ? Promise.resolve({ trains: demoSubway() }) : loadSubway(refresh.signal))
             .then(result => {
                 if (!refresh.signal.aborted) {
-                    const { trains, dailyLimit } = result;
-                    renderSubwayLimit(dailyLimit);
+                    const { trains } = result;
+                    renderSubwayPause(result);
                     renderSubway(trains);
                     if (!trains.length) $("subwayLine").prepend("표시 구간 열차 정보 없음");
                 }
                 return result;
             }, error => {
                 if (!refresh.signal.aborted) {
+                    renderSubwayPause();
                     renderSubway([]);
                     $("subwayLine").prepend(error.message);
                 }
@@ -857,9 +857,11 @@ async function refreshAll() {
 
         fitInterestStops(results);
         if (results[2].status === "rejected") errors.push("3호선");
-        const subwayPaused = results[2].status === "fulfilled" && results[2].value.dailyLimit;
+        const subwayResult = results[2].status === "fulfilled" ? results[2].value : undefined;
+        const subwayPauseStatus = subwayResult?.dailyLimit ? "3호선 오늘 조회 종료"
+            : subwayResult?.scheduledPause ? "3호선 오전 6시 조회 시작" : "";
 
-        const updated = (!subwayDemo && results[2].status === "fulfilled" && !subwayPaused) ||
+        const updated = (!subwayDemo && subwayResult && !subwayPauseStatus) ||
             (!busDemo && results.slice(0, 2).some(result => result.status === "fulfilled" && result.value.updated));
         if (updated || (busDemo && subwayDemo)) $("lastUpdated").textContent =
             "마지막 성공 " + new Date().toLocaleTimeString(
@@ -875,8 +877,8 @@ async function refreshAll() {
 
         const liveStatus = errors.length
             ? `${updated ? "일부 조회 실패" : "조회 실패"} · ${errors.join(", ")}`
-            : subwayPaused || (busDemo && subwayDemo) ? "" : "실시간 API 조회 완료";
-        $("status").textContent = [demoLabel, liveStatus, subwayPaused && "3호선 일일 호출 한도 도달"].filter(Boolean).join(" · ");
+            : subwayPauseStatus || (busDemo && subwayDemo) ? "" : "실시간 API 조회 완료";
+        $("status").textContent = [demoLabel, liveStatus, subwayPauseStatus].filter(Boolean).join(" · ");
 
     } catch {
         $("status").textContent = "갱신 오류";

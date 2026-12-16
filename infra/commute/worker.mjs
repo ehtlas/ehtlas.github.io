@@ -9,6 +9,7 @@ const pending = new Map();
 const subwayDailyLimit = 960;
 const dayMs = 24 * 60 * 60 * 1000;
 const seoulOffsetMs = 9 * 60 * 60 * 1000;
+const subwayOpeningMs = 6 * 60 * 60 * 1000;
 
 async function getSubway(key) {
     // TOPIS documents this endpoint over HTTP. The visitor-facing route uses HTTPS.
@@ -49,13 +50,24 @@ export class SubwayFeed {
     async load() {
         const now = Date.now();
         const day = Math.floor((now + seoulOffsetMs) / dayMs);
+        const opensAt = day * dayMs - seoulOffsetMs + subwayOpeningMs;
         const saved = await this.storage.get("feed");
+        if (now < opensAt) {
+            return {
+                realtimePositionList: saved?.trains ?? [],
+                scheduledPause: {
+                    resetsAt: new Date(opensAt).toISOString(),
+                    fetchedAt: saved?.fetchedAt ?? null
+                }
+            };
+        }
+
         const count = saved?.day === day ? saved.count : 0;
         const limited = entry => ({
             realtimePositionList: entry?.trains ?? [],
             dailyLimit: {
                 calls: subwayDailyLimit,
-                resetsAt: new Date((day + 1) * dayMs - seoulOffsetMs).toISOString(),
+                resetsAt: new Date(opensAt + dayMs).toISOString(),
                 fetchedAt: entry?.fetchedAt ?? null
             }
         });
