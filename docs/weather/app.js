@@ -4,45 +4,10 @@
     const fmt = (n, unit = '°') => n === null || n === undefined ? '—' : `${Number(n).toFixed(1).replace(/\.0$/, '')}${unit}`;
     const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const prettyDate = key => `${Number(key.slice(4, 6))}.${Number(key.slice(6, 8))}`;
-    const kstKey = date => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(date).replaceAll('-', '');
+    const kstKey = date => new Date(date.getTime() + 9 * 3600000).toISOString().slice(0, 10).replace(/-/g, '');
     function condition(pty, sky) {
         if (pty !== null && pty !== undefined && pty > 0) return ({ 1: ['☂', '비'], 2: ['☂', '비·눈'], 3: ['❄', '눈'], 4: ['☂', '소나기'], 5: ['☂', '빗방울'], 6: ['❄', '빗방울·눈날림'], 7: ['❄', '눈날림'] })[pty] || ['☂', '강수'];
         return ({ 1: ['☀', '맑음'], 3: ['⛅', '구름 많음'], 4: ['☁', '흐림'] })[sky] || ['◌', '하늘 정보 없음'];
-    }
-    function sampleWeather({ view }) {
-        const now = new Date();
-        const dayMs = 86400000;
-        const dateAt = offset => kstKey(new Date(now.getTime() + offset * dayMs));
-        if (view === 'week') {
-            const weekday = new Date(now.getTime() + 9 * 3600000).getUTCDay();
-            const monday = weekday === 0 ? 1 : weekday === 6 ? 2 : 1 - weekday;
-            const conditions = ['맑음', '구름 많음', '흐림', '비', '맑음'];
-            return { days: conditions.map((description, index) => ({
-                date: dateAt(monday + index), weekday: '월화수목금'[index],
-                min: [-4, -3, -2, 2, 0][index], max: [6, 8, 7, 9, 10][index],
-                pop: [0, 20, 30, 70, 10][index], descriptions: [description], source: '예시 예보'
-            })) };
-        }
-        const day = (dayOffset, low, high, sky, pop) => ({
-            date: dateAt(dayOffset), min: low, max: high, pop, rangeType: 'daily',
-            hours: Array.from({ length: 24 }, (_, hour) => {
-                const warmth = (1 + Math.cos((hour - 15) * Math.PI / 12)) / 2;
-                return { hour, temp: Math.round((low + (high - low) * warmth) * 10) / 10,
-                    sky, pty: 0, pop, rain: '강수 없음' };
-            })
-        });
-        const history = day(-1, -5, 6, 1, 0);
-        history.hours = history.hours.filter(({ hour }) => hour >= 6 && hour <= 21);
-        const temps = history.hours.map(({ temp }) => temp);
-        const today = day(0, -2, 9, 3, 20);
-        const localHour = new Date(now.getTime() + 9 * 3600000).getUTCHours();
-        return {
-            todayKey: dateAt(0), generatedAt: now.toISOString(), warnings: [],
-            yesterday: { ...history, min: Math.min(...temps), max: Math.max(...temps), count: temps.length },
-            today, tomorrow: day(1, -1, 10, 1, 0),
-            current: { date: dateAt(0), time: String(localHour).padStart(2, '0') + '00',
-                temp: today.hours[localHour].temp, humidity: 58, wind: 2.4, rain: 0, pty: 0 }
-        };
     }
     let data, selectedDay = 'today', active, timer;
     function dayCard(id, info) {
@@ -51,7 +16,7 @@
         const noon = info?.hours?.find(h => h.hour === 12) ?? info?.hours?.find(h => h.temp !== null);
         const [icon, description] = id === 'yesterday' ? ['◷', valid.length ? '정시 관측 기록' : '관측 수신 대기'] : condition(noon?.pty, noon?.sky);
         const note = id === 'yesterday'
-            ? `서초 AWS · ${info?.count ?? 0}/16시간`
+            ? `서초 AWS · ${info?.count ?? 0}/${info?.expected ?? 16}시간`
             : `${info?.rangeType === 'daily' ? '일 최저·최고 예보' : '수신된 시간의 기온 범위'} · 강수확률 최대 ${fmt(info?.pop, '%')}`;
         $(id).innerHTML = `<div class="day-top"><h2>${labels[id]}<span class="badge">${id === 'yesterday' ? '실측' : '예보'}</span></h2><time>${info?.date ? prettyDate(info.date) : '—'}</time></div><p class="day-condition"><span aria-hidden="true">${icon}</span>${escape(description)}</p><div class="range"><div class="low"><small>최저</small>${fmt(info?.min)}</div><div class="high"><small>최고</small>${fmt(info?.max)}</div></div><p class="day-note">${note}</p>`;
     }
@@ -119,11 +84,9 @@
             $('comparison').textContent = Math.abs(difference) < .1 ? '어제 같은 시각과 기온이 같아요.' : `어제 같은 시각보다 ${fmt(Math.abs(difference))} ${difference > 0 ? '높아요' : '낮아요'}.`;
         } else $('comparison').textContent = '어제 같은 시각의 AWS 비교 자료가 없습니다.';
         ['yesterday', 'today', 'tomorrow'].forEach(id => dayCard(id, data[id]));
-        $('updated').textContent = endpoint
-            ? `${new Date(data.generatedAt).toLocaleTimeString('ko-KR', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hour12: false })} 수신 · KST`
-            : '한국 표준시 · KST';
-        $('notice').hidden = !endpoint;
-        if (endpoint) $('notice').textContent = `단기예보 요청 기준 ${prettyDate(data.forecastIssue.base_date)} ${data.forecastIssue.base_time.slice(0, 2)}시${data.warnings.length ? ' · ' + data.warnings.join(' / ') : ''}`;
+        $('updated').textContent = `${new Date(data.generatedAt).toLocaleTimeString('ko-KR', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hour12: false })} 수신 · KST`;
+        $('notice').hidden = false;
+        $('notice').textContent = `단기예보 요청 기준 ${prettyDate(data.forecastIssue.base_date)} ${data.forecastIssue.base_time.slice(0, 2)}시${data.warnings.length ? ' · ' + data.warnings.join(' / ') : ''}`;
         chart(); hourly();
     }
     function reset() {
@@ -144,7 +107,7 @@
         $('hourly').textContent = '예보를 불러오는 중입니다.';
     }
     async function loadWeather(params, signal) {
-        if (!endpoint) return sampleWeather(params);
+        if (!endpoint) throw new Error('not_configured');
         const url = new URL(endpoint, location.origin);
         for (const [name, value] of Object.entries(params)) url.searchParams.set(name, value);
         const response = await fetch(url, { signal });
@@ -170,7 +133,7 @@
         $('refresh').disabled = true;
         $('date').textContent = new Date().toLocaleDateString('ko-KR', { timeZone: 'Asia/Seoul', year: 'numeric', month: 'long', day: 'numeric', weekday: 'short' });
         if (data && data.todayKey !== kstKey(new Date())) reset();
-        $('status').textContent = endpoint ? '기상청 날씨를 불러오고 있습니다.' : '예시 데이터를 표시하고 있습니다.';
+        $('status').textContent = '기상청 날씨를 불러오고 있습니다.';
         const timeout = setTimeout(() => controller.abort('timeout'), 45000);
         const weekly = refreshWeek(controller);
         try {
@@ -178,15 +141,13 @@
             if (active !== controller) return;
             data = next;
             render();
-            $('status').textContent = endpoint
-                ? (data.warnings.length ? '일부 자료가 아직 도착하지 않았습니다.' : '기상청 최신 자료를 확인했습니다.')
-                : '예시 데이터를 표시하고 있습니다.';
+            $('status').textContent = data.warnings.length ? '일부 자료가 아직 도착하지 않았습니다.' : '기상청 최신 자료를 확인했습니다.';
         } catch (error) {
             if (active !== controller || (controller.signal.aborted && controller.signal.reason !== 'timeout')) return;
             $('status').textContent = error.message === 'not_configured' ? '날씨 서비스 연결을 준비하고 있습니다.' : '날씨를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.';
-            $('notice').hidden = false;
-            $('notice').textContent = data ? '마지막으로 수신한 자료를 표시 중입니다. 최신 날씨와 다를 수 있습니다.' : error.message === 'not_configured' ? '날씨 API 주소가 연결되면 자동으로 실제 관측과 예보가 표시됩니다.' : '기상청 연결 또는 API 설정을 확인해야 합니다. 수신되지 않은 값은 표시하지 않습니다.';
-            if (!data) { $('chart').textContent = '날씨 연결 후 기온 그래프가 표시됩니다.'; $('hourly').textContent = '수신된 시간별 예보가 없습니다.'; $('current-condition').textContent = '연결 대기'; }
+            $('notice').textContent = '마지막으로 수신한 자료를 표시하고 있습니다.';
+            $('notice').hidden = !data;
+            if (!data) { $('chart').textContent = '수신된 기온 데이터가 없습니다.'; $('hourly').textContent = '수신된 시간별 예보가 없습니다.'; $('current-condition').textContent = '연결 대기'; }
         } finally {
             await weekly;
             clearTimeout(timeout);
@@ -200,7 +161,6 @@
         hourly(); $('hourly').scrollLeft = 0;
     }));
     function schedule() { clearInterval(timer); if (endpoint && !document.hidden) timer = setInterval(refresh, 300000); }
-    $('weather-source').textContent = endpoint ? '자료 제공 · 기상청 API허브' : '화면 표시용 예시 데이터';
     document.addEventListener('visibilitychange', () => { if (document.hidden) { active?.abort(); clearInterval(timer); } else { refresh(); schedule(); } });
     reset(); refresh(); schedule();
 })();

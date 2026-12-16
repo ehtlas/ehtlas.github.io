@@ -4,7 +4,6 @@ const DAY = 24 * HOUR;
 const AWS_START = 6;
 const AWS_END = 21;
 const AWS_HOURS = AWS_END - AWS_START + 1;
-const pending = new Map();
 export const kst = date => new Date(date.getTime() + 9 * HOUR);
 export const dayKey = date => date.toISOString().slice(0, 10).replaceAll("-", "");
 const hourKey = date => String(date.getUTCHours()).padStart(2, "0") + "00";
@@ -42,27 +41,37 @@ async function cached(cacheUrl, seconds, load) {
     const cache = globalThis.caches?.default;
     const hit = await cache?.match(cacheUrl);
     if (hit) return hit.json();
-    if (!pending.has(cacheUrl)) {
-        pending.set(cacheUrl, (async () => {
-            const data = await load();
-            await cache?.put(cacheUrl, Response.json(data, { headers: { "Cache-Control": `public, max-age=${seconds}` } }));
-            return data;
-        })().finally(() => pending.delete(cacheUrl)));
-    }
-    return pending.get(cacheUrl);
+    const data = await load();
+    await cache?.put(cacheUrl, Response.json(data, { headers: { "Cache-Control": `public, max-age=${seconds}` } }));
+    return data;
 }
-async function upstream(path, params, key) {
+class KmaError extends Error {}
+class WeatherUnavailable extends Error {
+    constructor(warnings) {
+        super("upstream_unavailable");
+        this.warnings = warnings;
+    }
+}
+const failureCode = result => result.reason instanceof KmaError ? result.reason.message : "processing_error";
+
+async function upstream(path, params, key, timeout = 7000) {
     const url = new URL(`https://apihub.kma.go.kr/api/${path}`);
     url.search = new URLSearchParams({ ...params, authKey: key });
-    const response = await fetch(url, { signal: AbortSignal.timeout(7000), redirect: "error" });
-    if (!response.ok) throw new Error("upstream_http");
+    // Keep the API key on the original HTTPS request even if KMA returns a redirect.
+    const response = await fetch(url, { signal: AbortSignal.timeout(timeout), redirect: "manual" }).catch(error => {
+        throw new KmaError(error.name === "TimeoutError" ? "timeout" : "connection_error");
+    });
+    if (!response.ok) throw new KmaError(`http_${response.status}`);
     return response;
 }
 async function forecastItems(service, operation, params, key, origin, ttl) {
     return cached(`${origin}/cache/${operation}?${new URLSearchParams(params)}`, ttl, async () => {
-        const data = await (await upstream(`typ02/openApi/${service}/${operation}`, params, key)).json();
+        const response = await upstream(`typ02/openApi/${service}/${operation}`, params, key);
+        const data = await response.json().catch(() => { throw new KmaError("invalid_json"); });
         const items = data.response?.body?.items?.item;
-        if (data.response?.header?.resultCode !== "00" || !Array.isArray(items) || !items.length) throw new Error("forecast_empty");
+        const code = data.response?.header?.resultCode;
+        if (typeof code === "string" && /^\d{2}$/.test(code) && code !== "00") throw new KmaError(`kma_${code}`);
+        if (code !== "00" || !Array.isArray(items) || !items.length) throw new KmaError("forecast_empty");
         return items;
     });
 }
@@ -104,10 +113,7 @@ const fulfilled = (result, fallback) => result.status === "fulfilled" ? result.v
 
 export async function weekWeather(key, origin, now = new Date()) {
     const local = kst(now);
-    const weekday = local.getUTCDay();
-    const monday = new Date(local.getTime() + (weekday === 0 ? 1 : weekday === 6 ? 2 : 1 - weekday) * DAY);
-    const today = dayKey(local);
-    const dates = Array.from({ length: 5 }, (_, index) => dayKey(new Date(monday.getTime() + index * DAY)));
+    const dates = Array.from({ length: 7 }, (_, index) => dayKey(new Date(local.getTime() + index * DAY)));
     const base = issueTime(now, "short");
     const midIssue = midIssueTime(now);
     const midDate = Date.UTC(Number(midIssue.slice(0, 4)), Number(midIssue.slice(4, 6)) - 1, Number(midIssue.slice(6, 8)));
@@ -120,8 +126,7 @@ export async function weekWeather(key, origin, now = new Date()) {
     const temperature = fulfilled(temperatureResult, [])[0] ?? {};
     const land = fulfilled(landResult, [])[0] ?? {};
     const days = dates.map((date, index) => {
-        const day = { date, weekday: "월화수목금"[index], min: null, max: null, pop: null };
-        if (date < today) return { ...day, source: "지난 날짜" };
+        const day = { date, weekday: "일월화수목금토"[(local.getUTCDay() + index) % 7], min: null, max: null, pop: null };
         const short = dayForecast(slots, date);
         const noon = short.hours.find(hour => hour.hour === 12) ?? short.hours[0];
         const dateMs = Date.UTC(Number(date.slice(0, 4)), Number(date.slice(4, 6)) - 1, Number(date.slice(6, 8)));
@@ -134,9 +139,12 @@ export async function weekWeather(key, origin, now = new Date()) {
         return { ...day, min, max, pop: short.pop ?? midPop, sky: noon?.sky, pty: noon?.pty,
             descriptions: noon ? [] : descriptions,
             source: noon ? (short.rangeType === "daily" ? "단기예보" : "단기예보 · 수신 범위") :
-                (min !== null || max !== null || midPop !== null || descriptions.length ? "중기예보" : "예보 미수신") };
+                (min !== null || max !== null || midPop !== null || descriptions.length ? "서울 권역 중기예보" : "예보 미수신") };
     });
-    return { days, generatedAt: now.toISOString(), midIssue };
+    return { days, generatedAt: now.toISOString(), midIssue,
+        warnings: [shortResult, temperatureResult, landResult]
+            .flatMap((result, index) => result.status === "rejected"
+                ? [`${["단기예보", "중기기온", "중기육상"][index]}: ${failureCode(result)}`] : []) };
 }
 export async function weather(location, key, origin, now = new Date()) {
     const today = dayKey(kst(now));
@@ -148,20 +156,40 @@ export async function weather(location, key, origin, now = new Date()) {
     const ncstBase = issueTime(now, "now");
     const ultraBase = issueTime(now, "ultra");
     const history = async () => {
-        const hours = Array(24).fill(null);
-        if (!location.station) return hours;
-        let index = AWS_START;
-        // Bound concurrent AWS requests; successful hourly responses are reused for a day.
-        await Promise.all(Array.from({ length: 6 }, async () => {
-            while (index <= AWS_END) {
-                const hour = index++;
-                const timestamp = yesterday + String(hour).padStart(2, "0") + "00";
-                try {
-                    hours[hour] = await cached(`${origin}/cache/aws/${location.station}/${timestamp}`, 86400, async () =>
-                        parseAws(await (await upstream("typ01/url/awsh.php", { var: "TA", tm: timestamp, stn: location.station, help: 1 }, key)).text(), location.station, timestamp));
-                } catch { /* Missing observations remain null, never zero. */ }
+        const cache = globalThis.caches?.default;
+        const cacheUrl = `${origin}/cache/aws-observations/${location.station}/${yesterday}`;
+        const hit = await cache?.match(cacheUrl);
+        const hours = hit ? await hit.json() : Array(24).fill(null);
+        const requested = Array.from({ length: AWS_HOURS }, (_, index) => AWS_START + index);
+        const deadline = Date.now() + 12000;
+        let changed = false;
+        for (let attempt = 0; attempt < 2; attempt++) {
+            const missing = requested.filter(hour => !hours[hour]);
+            if (!missing.length) break;
+            let index = 0;
+            // Leave room for the four simultaneous forecast requests.
+            await Promise.all(Array.from({ length: 2 }, async () => {
+                while (index < missing.length && Date.now() < deadline) {
+                    const hour = missing[index++];
+                    const timestamp = yesterday + String(hour).padStart(2, "0") + "00";
+                    try {
+                        const response = await upstream("typ01/url/awsh.php", {
+                            var: "TA", tm: timestamp, stn: location.station, help: 1
+                        }, key, 3000);
+                        hours[hour] = parseAws(await response.text(), location.station, timestamp);
+                        changed = true;
+                    } catch { /* Missing observations remain null. */ }
+                }
+            }));
+        }
+        if (cache && changed) {
+            const latest = await cache.match(cacheUrl);
+            if (latest) {
+                const prior = await latest.json();
+                for (const hour of requested) hours[hour] ??= prior[hour];
             }
-        }));
+            await cache.put(cacheUrl, Response.json(hours, { headers: { "Cache-Control": "public, max-age=86400" } }));
+        }
         return hours;
     };
     const results = await Promise.allSettled([
@@ -186,10 +214,10 @@ export async function weather(location, key, origin, now = new Date()) {
     const count = historyHours.filter(h => h?.temp !== null && h?.temp !== undefined).length;
     const warnings = [];
     if (location.station && count < AWS_HOURS) warnings.push(`어제 정시 관측 ${count}/${AWS_HOURS}개 수신`);
-    if (!value(1, []).length) warnings.push("현재 실황 수신 실패");
-    if (!value(2, []).length) warnings.push("오늘 이른 시간 예보 수신 실패");
-    if (!value(3, []).length) warnings.push("최신 단기예보 수신 실패");
-    if (!value(4, []).length) warnings.push("초단기예보 수신 실패");
+    ["현재 실황", "오늘 이른 시간 예보", "최신 단기예보", "초단기예보"].forEach((name, index) => {
+        const result = results[index + 1];
+        if (result.status === "rejected") warnings.push(`${name} 수신 실패 (${failureCode(result)})`);
+    });
     return { location, generatedAt: now.toISOString(), todayKey: today, warnings,
         current: { temp: observations.T1H ?? null, humidity: observations.REH ?? null,
             wind: observations.WSD ?? null, rain: observations.RN1 ?? null, pty: observations.PTY ?? null,
@@ -213,17 +241,19 @@ export default {
             const now = new Date();
             const today = dayKey(kst(now));
             const weekly = url.searchParams.get("view") === "week";
-            const load = async () => {
-                if (weekly) return weekWeather(env.KMA_AUTH_KEY, url.origin, now);
-                const data = await weather(seocho, env.KMA_AUTH_KEY, url.origin, now);
-                if (data.current.temp === null && !data.yesterday.count && !data.today.hours.length && !data.tomorrow.hours.length) {
-                    throw new Error("upstream_unavailable");
-                }
-                return data;
-            };
             const cacheKey = weekly ? `${id}/week/${midIssueTime(now)}` : id;
-            const data = await cached(`${url.origin}/cache/summary/${today}/${cacheKey}`, 300, load);
+            const data = await cached(`${url.origin}/cache/summary/v4/${today}/${cacheKey}`, 300, async () => {
+                const result = weekly ? await weekWeather(env.KMA_AUTH_KEY, url.origin, now)
+                    : await weather(seocho, env.KMA_AUTH_KEY, url.origin, now);
+                const usable = weekly ? result.days.some(day => day.min !== null || day.max !== null || day.pop !== null || day.descriptions?.length)
+                    : result.current.temp !== null || result.yesterday.count || result.today.hours.length || result.tomorrow.hours.length;
+                if (!usable) throw new WeatherUnavailable(result.warnings);
+                return result;
+            });
             return Response.json(data, { headers });
-        } catch { return Response.json({ error: "upstream_unavailable" }, { status: 502, headers }); }
+        } catch (error) {
+            const warnings = error instanceof WeatherUnavailable ? error.warnings : undefined;
+            return Response.json({ error: "upstream_unavailable", warnings }, { status: 502, headers });
+        }
     }
 };

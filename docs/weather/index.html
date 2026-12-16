@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#f4f5f0">
-  <meta name="weather-endpoint" content="">
+  <meta name="weather-endpoint" content="https://ehtlas-weather.eunhohobby.workers.dev/weather">
   <title>서울 서초 날씨 공지 · Atlas36</title>
   <link rel="stylesheet" href="./style.css">
-  <script src="./app.js" defer></script>
+  <script src="./app.js?v=live" defer></script>
 </head>
 <body>
   <div class="shell">
@@ -29,12 +29,12 @@
       <section class="hourly-panel" aria-labelledby="hourly-title"><div class="section-head"><h2 id="hourly-title">시간별 예보</h2><div class="tabs" role="group" aria-label="예보 날짜 선택"><button type="button" data-day="today" aria-pressed="true">오늘</button><button type="button" data-day="tomorrow" aria-pressed="false">내일</button></div></div><div id="hourly" class="hourly" tabindex="0" role="region" aria-label="시간별 기온 및 강수 예보">예보를 불러오는 중입니다.</div></section>
       <p id="notice" class="notice" role="status" hidden></p>
       <section class="hourly-panel week-panel" aria-labelledby="week-title">
-        <div class="section-head"><h2 id="week-title">주간 날씨</h2></div>
+        <div class="section-head"><h2 id="week-title">7일 예보</h2></div>
         <p id="week-status" class="chart-note" role="status">주간 예보를 불러오는 중입니다.</p>
         <div id="week" class="week-grid"></div>
       </section>
     </main>
-    <footer><p><strong>Atlas36</strong></p><p id="weather-source">화면 표시용 예시 데이터</p></footer>
+    <footer><p><strong>Atlas36</strong></p><p>자료 제공 · <a href="https://apihub.kma.go.kr/">기상청 API허브</a><br>어제 기온 범위는 서초 AWS의 06~21시 정시 관측 기준입니다.</p></footer>
   </div>
 </body>
 </html>
