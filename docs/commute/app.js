@@ -592,36 +592,45 @@ function fitInterestStops(results) {
 
 // 13. 버스 도착 정보 표시
 
+function renderBusArrivals(arrivals) {
+    if (!arrivals.length) return "";
+    return `<section class="bus-arrivals">
+        <h3>정류장 도착 정보</h3>
+        <ul>${arrivals.map(({ name, first, second }) => `<li>
+            <span class="stop-name">${escapeHTML(name)}</span>
+            <div class="bus-arrival-times">
+                <div class="first-arrival">${escapeHTML(first)}</div>
+                <div class="second-arrival">다음 차량 · ${escapeHTML(second)}</div>
+            </div>
+        </li>`).join("")}</ul>
+    </section>`;
+}
+
 function renderRacket({ routeStops = [], arrivals = [], buses = [], errors = [], demo = false } = {}) {
     const start = routeStops.find(stop => stop.arsId === racketStops[0][0]);
     const stopsBySequence = new Map(routeStops.map(stop => [Number(stop.seq), stop]));
-    const arrivalsBySequence = new Map(arrivals.map(stop => [stop.sequence, stop]));
     const placed = new Set();
 
-    const stopLabel = (seq, side, tag = "") => {
+    const stopLabel = (seq, side) => {
         const [arsId, name] = racketStops[seq - 1];
         const sequence = Number(start?.seq) + seq - 1;
         const officialStop = stopsBySequence.get(sequence);
         const verified = officialStop?.arsId === arsId;
-        const arrival = verified ? arrivalsBySequence.get(sequence) : undefined;
         const vehicles = verified ? buses.filter(bus => bus.sequence === sequence) : [];
         vehicles.forEach(bus => placed.add(bus));
         return `<div class="racket-label racket-${side}" role="group" aria-label="${seq}번 정류장">
             <span class="stop-name">${escapeHTML(name)}</span>
-            ${tag ? `<span class="stop-caption">${tag}</span>` : ""}
-            ${arrival ? `<div class="first-arrival">${escapeHTML(arrival.first)}</div>
-            <div class="second-arrival">다음 차량 · ${escapeHTML(arrival.second)}</div>` : ""}
             ${vehicles.length ? `<div class="bus-vehicles" role="group" aria-label="이 정류장 구간의 실시간 차량">${vehicles.map(bus => busChip(bus, "운행 중 ")).join("")}</div>` : ""}
         </div>`;
     };
 
     const trunk = racketStops.slice(0, 8).map((_, index) => {
-        const left = index + 1;
-        const right = racketStops.length - index;
+        const left = racketStops.length - index;
+        const right = index + 1;
         return `<li class="racket-row">
-            ${stopLabel(left, "left", index === 0 ? "출발" : "")}
+            ${stopLabel(left, "left")}
             <span class="racket-pair" aria-hidden="true"><span>${left}</span><span>${right}</span></span>
-            ${stopLabel(right, "right", index === 0 ? "도착" : "")}
+            ${stopLabel(right, "right")}
         </li>`;
     }).join("");
 
@@ -647,8 +656,8 @@ function renderRacket({ routeStops = [], arrivals = [], buses = [], errors = [],
     $("bus4435").innerHTML = `
         <div class="racket-diagram">
             <div class="racket-row racket-directions">
-                <span class="racket-left">↓ 서초역 방면</span>
-                <span class="racket-right">↑ 개포동 방면</span>
+                <span class="racket-left">↑ 개포동 방면</span>
+                <span class="racket-right">↓ 서초역 방면</span>
             </div>
             <ol class="racket-trunk" aria-label="양방향 본선, 1~8번 및 15~22번">${trunk}</ol>
             <div class="racket-loop" role="group" aria-label="시계방향 순환, 9번부터 14번">
@@ -657,27 +666,21 @@ function renderRacket({ routeStops = [], arrivals = [], buses = [], errors = [],
             </div>
             <p class="racket-loop-title">↻ 서초역·교대역 시계방향 순환</p>
         </div>
+        ${demo ? "" : renderBusArrivals(arrivals)}
         ${messages.map(message => `<p class="description racket-message">${escapeHTML(message)}</p>`).join("")}`;
 }
 
 function renderNorthbound({ routeStops = [], arrivals = [], buses = [], errors = [], demo = false } = {}) {
     const start = routeStops.find(stop => stop.arsId === northboundStops[0][0]);
     const stopsBySequence = new Map(routeStops.map(stop => [Number(stop.seq), stop]));
-    const arrivalsBySequence = new Map(arrivals.map(stop => [stop.sequence, stop]));
     const rows = northboundStops.map(([arsId, name], index) => {
-        const destination = index === northboundStops.length - 1;
         const sequence = Number(start?.seq) + index;
         const verified = stopsBySequence.get(sequence)?.arsId === arsId;
-        const arrival = verified ? arrivalsBySequence.get(sequence) : undefined;
         const vehicles = verified ? buses.filter(bus => bus.sequence === sequence) : [];
-        return `<li class="northbound-stop${destination ? " northbound-destination" : ""}">
+        return `<li class="northbound-stop">
             <span class="northbound-track" aria-hidden="true"><span>${index + 1}</span></span>
             <div class="northbound-info">
                 <span class="stop-name">${escapeHTML(name)}</span>
-                ${index === 0 ? '<span class="stop-caption">표시 구간 출발</span>' : ""}
-                ${destination ? '<span class="stop-caption">표시 구간 도착</span>' : ""}
-                ${arrival ? `<div class="first-arrival">${escapeHTML(arrival.first)}</div>
-                    <div class="second-arrival">다음 차량 · ${escapeHTML(arrival.second)}</div>` : ""}
                 ${vehicles.length ? `<div class="bus-vehicles">${vehicles.map(busChip).join("")}</div>` : ""}
             </div>
         </li>`;
@@ -687,6 +690,7 @@ function renderNorthbound({ routeStops = [], arrivals = [], buses = [], errors =
         demo && "정류장 노선도 · 가상 차량은 하단 지도에 표시"
     ].filter(Boolean);
     $("bus541").innerHTML = `<ol class="northbound-line" reversed>${rows}</ol>
+        ${demo ? "" : renderBusArrivals(arrivals)}
         ${messages.map(message => `<p class="description racket-message">${escapeHTML(message)}</p>`).join("")}`;
 }
 
