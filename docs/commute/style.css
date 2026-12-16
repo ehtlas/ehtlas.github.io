@@ -160,17 +160,7 @@ h2 {
     box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--northbound-blue);
 }
 .northbound-info { align-self: center; padding: 4px 8px 4px 0; min-width: 0; }
-.northbound-name { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; }
-.northbound-name .stop-name { font-size: 14px; overflow-wrap: anywhere; }
-.northbound-copy {
-    padding: 5px 8px;
-    background: var(--card);
-    color: var(--blue);
-    font-size: 12px;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-}
-.northbound-copy:hover { background: var(--background); }
+.northbound-info .stop-name { font-size: 14px; overflow-wrap: anywhere; }
 .northbound-destination {
     border: 1px dashed var(--blue);
     border-radius: 12px;
@@ -178,8 +168,6 @@ h2 {
 }
 .northbound-info .first-arrival { font-size: 14px; }
 .northbound-info .bus-vehicles { display: flex; flex-wrap: wrap; margin-top: 5px; }
-.northbound-copy-status { margin: 0; color: var(--blue); font-size: 12px; }
-.northbound-copy-status:not(:empty) { margin-top: 8px; }
 
 .racket-intro { margin: -6px 0 14px; }
 
@@ -231,6 +219,30 @@ h2 {
     background: linear-gradient(to right, var(--racket-outbound) 50%, var(--racket-return) 50%);
 }
 
+.racket-trunk .racket-row { position: relative; }
+
+.racket-trunk .racket-row:not(:last-child)::before,
+.racket-trunk .racket-row:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    bottom: -2px;
+    z-index: 1;
+    width: 5px;
+    height: 5px;
+    border-top: 2px solid white;
+    border-right: 2px solid white;
+}
+
+.racket-trunk .racket-row:not(:last-child)::before {
+    left: calc(50% - var(--racket-rail) / 2);
+    transform: translateX(-50%) rotate(135deg);
+}
+
+.racket-trunk .racket-row:not(:last-child)::after {
+    left: calc(50% + var(--racket-rail) / 2);
+    transform: translateX(-50%) rotate(-45deg);
+}
+
 .racket-label {
     padding: 10px;
     min-width: 0;
@@ -238,7 +250,6 @@ h2 {
 }
 
 .racket-label .stop-name { line-height: 1.35; word-break: keep-all; }
-.racket-label .stop-id { font-variant-numeric: tabular-nums; }
 .racket-label .first-arrival { font-size: 13px; }
 .racket-label .second-arrival { font-size: 11px; }
 .racket-label .bus-vehicles {
@@ -336,7 +347,7 @@ h2 {
 }
 
 .stop-name { display: block; font-size: 13px; font-weight: 600; }
-.stop-id { display: block; margin-top: 3px; color: var(--secondary); font-size: 11px; }
+.stop-caption { display: block; margin-top: 3px; color: var(--secondary); font-size: 11px; }
 .bus-vehicles, .station-vehicles { display: grid; gap: 3px; justify-items: center; }
 
 .first-arrival { margin-top: 6px; font-size: 16px; font-weight: 700; }

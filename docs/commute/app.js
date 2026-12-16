@@ -608,7 +608,7 @@ function renderRacket({ routeStops = [], arrivals = [], buses = [], errors = [],
         vehicles.forEach(bus => placed.add(bus));
         return `<div class="racket-label racket-${side}" role="group" aria-label="${seq}번 정류장">
             <span class="stop-name">${escapeHTML(name)}</span>
-            <span class="stop-id">ARS ${arsId}${tag ? ` · <strong>${tag}</strong>` : ""}</span>
+            ${tag ? `<span class="stop-caption">${tag}</span>` : ""}
             ${arrival ? `<div class="first-arrival">${escapeHTML(arrival.first)}</div>
             <div class="second-arrival">다음 차량 · ${escapeHTML(arrival.second)}</div>` : ""}
             ${vehicles.length ? `<div class="bus-vehicles" role="group" aria-label="이 정류장 구간의 실시간 차량">${vehicles.map(bus => busChip(bus, "운행 중 ")).join("")}</div>` : ""}
@@ -661,8 +661,6 @@ function renderRacket({ routeStops = [], arrivals = [], buses = [], errors = [],
 }
 
 function renderNorthbound({ routeStops = [], arrivals = [], buses = [], errors = [], demo = false } = {}) {
-    const container = $("bus541");
-    const focusedARS = container.contains(document.activeElement) ? document.activeElement.dataset.ars : "";
     const start = routeStops.find(stop => stop.arsId === northboundStops[0][0]);
     const stopsBySequence = new Map(routeStops.map(stop => [Number(stop.seq), stop]));
     const arrivalsBySequence = new Map(arrivals.map(stop => [stop.sequence, stop]));
@@ -675,12 +673,9 @@ function renderNorthbound({ routeStops = [], arrivals = [], buses = [], errors =
         return `<li class="northbound-stop${destination ? " northbound-destination" : ""}">
             <span class="northbound-track" aria-hidden="true"><span>${index + 1}</span></span>
             <div class="northbound-info">
-                <div class="northbound-name">
-                    <span class="stop-name">${escapeHTML(name)}</span>
-                    <button type="button" class="northbound-copy" data-ars="${arsId}" aria-label="${escapeHTML(name)} ARS ${arsId} 복사">ARS ${arsId}</button>
-                </div>
-                ${index === 0 ? '<span class="stop-id">표시 구간 출발</span>' : ""}
-                ${destination ? '<span class="stop-id">표시 구간 도착</span>' : ""}
+                <span class="stop-name">${escapeHTML(name)}</span>
+                ${index === 0 ? '<span class="stop-caption">표시 구간 출발</span>' : ""}
+                ${destination ? '<span class="stop-caption">표시 구간 도착</span>' : ""}
                 ${arrival ? `<div class="first-arrival">${escapeHTML(arrival.first)}</div>
                     <div class="second-arrival">다음 차량 · ${escapeHTML(arrival.second)}</div>` : ""}
                 ${vehicles.length ? `<div class="bus-vehicles">${vehicles.map(busChip).join("")}</div>` : ""}
@@ -691,24 +686,8 @@ function renderNorthbound({ routeStops = [], arrivals = [], buses = [], errors =
         ...errors,
         demo && "정류장 노선도 · 가상 차량은 하단 지도에 표시"
     ].filter(Boolean);
-    container.innerHTML = `<ol class="northbound-line" reversed>${rows}</ol>
+    $("bus541").innerHTML = `<ol class="northbound-line" reversed>${rows}</ol>
         ${messages.map(message => `<p class="description racket-message">${escapeHTML(message)}</p>`).join("")}`;
-    if (focusedARS) {
-        container.querySelector(`[data-ars="${focusedARS}"]`)?.focus({ preventScroll: true });
-    }
-}
-
-async function copyNorthboundARS(event) {
-    const button = event.target.closest("[data-ars]");
-    if (!button) return;
-    const arsId = button.dataset.ars;
-    const status = $("bus541CopyStatus");
-    try {
-        await navigator.clipboard.writeText(arsId);
-        status.textContent = `ARS ${arsId} 복사됨`;
-    } catch {
-        status.textContent = `ARS ${arsId} 복사 실패`;
-    }
 }
 
 const busLineRenderers = { "541": renderNorthbound, "4435": renderRacket };
@@ -1033,7 +1012,6 @@ window.addEventListener("pageshow", event => {
 document.addEventListener("DOMContentLoaded", () => {
     initMap();
     renderNorthbound();
-    $("bus541").addEventListener("click", copyNorthboundARS);
     renderRacket();
     renderSubway([]);
     $("mapDetails").addEventListener("toggle", () => {
