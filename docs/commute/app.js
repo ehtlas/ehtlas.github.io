@@ -52,7 +52,24 @@ const CONFIG = {
     ]
 };
 
-// 서울시 노선 순번 19~40. 같은 ARS를 다시 지나는 정류장도 순번으로 구분한다.
+// 서울시 541번 노선 순번 48~60. 60번은 강남역 중앙차로 회차 정류장이다.
+const northboundStops = [
+    ["22288", "식유촌우면성당.서초호반써밋"],
+    ["22347", "서초힐스아파트"],
+    ["22286", "송동마을.서초힐스아파트"],
+    ["22424", "네이처힐5단지"],
+    ["22667", "성촌마을입구"],
+    ["22604", "형촌마을입구"],
+    ["22139", "서초아트자이아파트"],
+    ["22140", "서초동삼성아파트"],
+    ["22136", "서초역1번출구"],
+    ["22103", "교대역2번출구"],
+    ["22104", "서초동유원아파트"],
+    ["22114", "롯데칠성"],
+    ["22009", "신분당선강남역(중)"]
+];
+
+// 서울시 4435번 노선 순번 19~40. 같은 ARS를 다시 지나는 정류장도 순번으로 구분한다.
 const racketStops = [
     ["22277", "코오롱아파트.양재1동주민센터"],
     ["22279", "우면주공아파트.우면한라아파트"],
@@ -658,61 +675,59 @@ function renderRacket({ routeStops = [], arrivals = [], buses = [], errors = [],
         ${messages.map(message => `<p class="description racket-message">${escapeHTML(message)}</p>`).join("")}`;
 }
 
-function renderBusLine(routeNumber, data) {
-    if (routeNumber === "4435") {
-        renderRacket(data);
-        return;
-    }
-    const container = $(`bus${routeNumber}`);
-    const left = container.scrollLeft;
-    const directions = data.demo
-        ? { out: "방향 A →", back: "← 방향 B", unknown: "방향 미확인" }
-        : { out: "회차점 방면 →", back: "← 기점 방면", unknown: "방향 미확인" };
-    const placed = new Set();
-    const lanes = Object.entries(directions).map(([key, label]) => {
-        const stops = data.arrivals.filter(stop => stop.directionKey === key)
-            .sort((a, b) => a.sequence - b.sequence);
-        if (!stops.length) return "";
-        const buses = data.buses.filter(bus => bus.directionKey === key);
-        const cards = stops.map((stop, index) => {
-            const previous = stops[index - 1]?.sequence ?? stop.sequence - 1;
-            const vehicles = key === "unknown" ? [] : buses.filter(bus => {
-                if (bus.nextStopId && stops.some(target => String(target.internalId) === String(bus.nextStopId))) {
-                    return String(stop.internalId) === String(bus.nextStopId);
-                }
-                return bus.sequence > previous && bus.sequence <= stop.sequence;
-            });
-            vehicles.forEach(bus => placed.add(bus));
-            return `
-                <li class="stop-cell">
-                    <div class="station-track">
-                        <span class="stop-name">${escapeHTML(stop.name)}</span>
-                        ${stop.stopId ? `<span class="stop-id">${escapeHTML(stop.stopId)}</span>` : ""}
-                    </div>
-                    <div class="first-arrival">${escapeHTML(stop.first)}</div>
-                    <div class="second-arrival">다음 차량 · ${escapeHTML(stop.second)}</div>
-                    ${vehicles.length ? `<div class="bus-vehicles">${vehicles.map(busChip).join("")}</div>` : ""}
-                </li>`;
-        });
-        if (key === "back") cards.reverse();
-        return `<section class="bus-direction"><h3>${label}</h3><ol class="stop-strip">${cards.join("")}</ol></section>`;
+function renderNorthbound({ routeStops = [], arrivals = [], buses = [], errors = [], demo = false } = {}) {
+    const container = $("bus541");
+    const focusedARS = container.contains(document.activeElement) ? document.activeElement.dataset.ars : "";
+    const terminus = routeStops.find(stop => stop.transYn === "Y" && stop.arsId === northboundStops.at(-1)[0]);
+    const stopsBySequence = new Map(routeStops.map(stop => [Number(stop.seq), stop]));
+    const arrivalsBySequence = new Map(arrivals.map(stop => [stop.sequence, stop]));
+    const rows = northboundStops.map(([arsId, name], index) => {
+        const last = index === northboundStops.length - 1;
+        const sequence = Number(terminus?.seq) - (northboundStops.length - index - 1);
+        const verified = stopsBySequence.get(sequence)?.arsId === arsId;
+        const arrival = verified ? arrivalsBySequence.get(sequence) : undefined;
+        const vehicles = verified ? buses.filter(bus => bus.sequence === sequence) : [];
+        return `<li class="northbound-stop${last ? " northbound-terminus" : ""}">
+            <span class="northbound-track" aria-hidden="true"><span>${index + 1}</span></span>
+            <div class="northbound-info">
+                ${last ? '<span class="northbound-tag">강남대로 중앙차로</span>' : ""}
+                <div class="northbound-name">
+                    <span class="stop-name">${escapeHTML(name)}</span>
+                    <button type="button" class="northbound-copy" data-ars="${arsId}" aria-label="${escapeHTML(name)} ARS ${arsId} 복사">ARS ${arsId}</button>
+                </div>
+                ${index === 0 ? '<span class="stop-id">표시 구간 출발</span>' : ""}
+                ${last ? '<span class="stop-id">도착·회차 지점</span>' : ""}
+                ${arrival ? `<div class="first-arrival">${escapeHTML(arrival.first)}</div>
+                    <div class="second-arrival">다음 차량 · ${escapeHTML(arrival.second)}</div>` : ""}
+                ${vehicles.length ? `<div class="bus-vehicles">${vehicles.map(busChip).join("")}</div>` : ""}
+            </div>
+        </li>`;
     }).join("");
-
-    const otherBuses = data.buses.filter(bus => !placed.has(bus));
-    container.innerHTML = (lanes || '<p class="description">도착 정보 없음</p>') +
-        (otherBuses.length ? `<p class="description">노선도 밖 또는 위치 미확인 차량 · ${otherBuses.length}대</p>` : "");
-    if (placed.size) {
-        container.insertAdjacentHTML("beforeend", '<p class="description">차량 번호는 해당 정류장 접근 구간에 표시</p>');
+    const messages = [
+        ...errors,
+        demo && "정류장 노선도 · 가상 차량은 하단 지도에 표시"
+    ].filter(Boolean);
+    container.innerHTML = `<ol class="northbound-line">${rows}</ol>
+        ${messages.map(message => `<p class="description racket-message">${escapeHTML(message)}</p>`).join("")}`;
+    if (focusedARS) {
+        container.querySelector(`[data-ars="${focusedARS}"]`)?.focus({ preventScroll: true });
     }
-
-    if (data.errors?.length) {
-        const message = document.createElement("p");
-        message.className = "description";
-        message.textContent = data.errors.join(" · ");
-        container.appendChild(message);
-    }
-    container.scrollLeft = left;
 }
+
+async function copyNorthboundARS(event) {
+    const button = event.target.closest("[data-ars]");
+    if (!button) return;
+    const arsId = button.dataset.ars;
+    const status = $("bus541CopyStatus");
+    try {
+        await navigator.clipboard.writeText(arsId);
+        status.textContent = `ARS ${arsId} 복사됨`;
+    } catch {
+        status.textContent = `ARS ${arsId} 복사 실패`;
+    }
+}
+
+const busLineRenderers = { "541": renderNorthbound, "4435": renderRacket };
 
 function busChip(bus) {
     return `<span class="bus-chip">${escapeHTML(bus.number || bus.id || "번호 미확인")}</span>`;
@@ -935,7 +950,7 @@ async function refreshAll() {
 
             if (result.status === "fulfilled") {
                 renderBusMap(route, result.value);
-                renderBusLine(route, result.value);
+                busLineRenderers[route](result.value);
 
                 if (result.value.errors.length) {
                     errors.push(route);
@@ -947,8 +962,7 @@ async function refreshAll() {
                 stopLayers[route]?.clearLayers();
 
                 const message = "조회 실패: " + result.reason.message;
-                if (route === "4435") renderRacket({ errors: [message] });
-                else $(`bus${route}`).textContent = message;
+                busLineRenderers[route]({ errors: [message] });
 
                 errors.push(route);
             }
@@ -1034,6 +1048,8 @@ window.addEventListener("pageshow", event => {
 
 document.addEventListener("DOMContentLoaded", () => {
     initMap();
+    renderNorthbound();
+    $("bus541").addEventListener("click", copyNorthboundARS);
     renderRacket();
     renderSubway([]);
     $("mapDetails").addEventListener("toggle", () => {

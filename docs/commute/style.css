@@ -103,7 +103,84 @@ h2 {
 
 .line-scroll { overflow-x: auto; padding-bottom: 6px; }
 .line-scroll:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
-.bus-line.route-541 { --line-color: var(--route-blue); --label-color: var(--blue); }
+.bus-line.route-541 { --northbound-blue: #2563eb; --label-color: var(--blue); }
+
+.northbound-line {
+    max-width: 630px;
+    margin: 0 auto;
+    padding: 0;
+    list-style: none;
+}
+
+.northbound-stop {
+    position: relative;
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 10px;
+    min-height: 54px;
+}
+
+.northbound-track { position: relative; display: grid; place-items: center; }
+.northbound-track::before, .northbound-track::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+}
+.northbound-track::before {
+    inset-block: 0;
+    width: 4px;
+    background: var(--northbound-blue);
+}
+.northbound-track::after {
+    bottom: -5px;
+    z-index: 1;
+    border: 5px solid transparent;
+    border-top: 6px solid var(--northbound-blue);
+    border-bottom: 0;
+}
+.northbound-stop:first-child .northbound-track::before { top: 50%; }
+.northbound-stop:last-child .northbound-track::before { bottom: 50%; }
+.northbound-stop:last-child .northbound-track::after { content: none; }
+
+.northbound-track > span {
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--northbound-blue);
+    color: white;
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: 0 0 0 3px var(--card);
+}
+.northbound-stop:last-child .northbound-track > span {
+    box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--northbound-blue);
+}
+.northbound-info { align-self: center; padding: 4px 8px 4px 0; min-width: 0; }
+.northbound-name { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; }
+.northbound-name .stop-name { font-size: 14px; overflow-wrap: anywhere; }
+.northbound-copy {
+    padding: 5px 8px;
+    background: var(--card);
+    color: var(--blue);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+.northbound-copy:hover { background: var(--background); }
+.northbound-terminus {
+    border: 1px dashed var(--blue);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--blue) 7%, var(--card));
+}
+.northbound-tag { color: var(--blue); font-size: 11px; font-weight: 700; }
+.northbound-info .first-arrival { font-size: 14px; }
+.northbound-info .bus-vehicles { display: flex; flex-wrap: wrap; margin-top: 5px; }
+.northbound-copy-status { margin: 0; color: var(--blue); font-size: 12px; }
+.northbound-copy-status:not(:empty) { margin-top: 8px; }
 
 .racket-intro { margin: -6px 0 14px; }
 
@@ -250,29 +327,12 @@ h2 {
 }
 .racket-message { margin: 10px 0 0; font-size: 12px; }
 
-.bus-direction + .bus-direction { margin-top: 14px; }
-
-.bus-direction h3 {
-    margin: 0 0 8px;
-    color: var(--label-color);
-    font-size: 12px;
-}
-
-.stop-strip, .station-strip {
+.station-strip {
     display: grid;
     grid-auto-flow: column;
     padding: 0;
     margin: 0;
     list-style: none;
-}
-
-.stop-strip { grid-auto-columns: minmax(100px, 1fr); }
-.stop-cell {
-    grid-row: 1;
-    min-width: 0;
-    text-align: center;
-    padding-bottom: 6px;
-    overflow-wrap: anywhere;
 }
 
 .stop-name { display: block; font-size: 13px; font-weight: 600; }
