@@ -1,0 +1,11 @@
+name = "ehtlas-weather"
+main = "worker.mjs"
+compatibility_date = "2026-12-16"
+workers_dev = true
+preview_urls = false
+
+[vars]
+SITE_ORIGIN = "https://ehtlas.github.io"
+
+[secrets]
+required = ["KMA_AUTH_KEY"]

@@ -19,6 +19,8 @@ hide:
   </div>
 </section>
 
+[서초 날씨 공지 ↗](weather/){ .md-button }
+
 # 장소
 
 <div class="destination-grid place-grid" markdown>

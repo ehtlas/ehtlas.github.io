@@ -12,6 +12,7 @@ icon: lucide/map-pin
 
 [:lucide-utensils: 음식](seoul-food.md){ .info-button }
 [:lucide-train-front: 실시간 출퇴근 교통](/commute/){ .info-button }
+[:lucide-cloud-sun: 서초 날씨 공지](/weather/){ .info-button }
 
 </div>
 

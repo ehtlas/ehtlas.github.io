@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f4f5f0">
+  <meta name="weather-endpoint" content="">
+  <title>서울 서초 날씨 공지 · Atlas36</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <div class="shell">
+    <nav aria-label="사이트 메뉴"><a class="brand" href="../">Atlas36<span> / 날씨</span></a><a href="../commute/">교통 정보 ↗</a></nav>
+    <header>
+      <div><h1>서울 서초 날씨 공지</h1><p class="intro">오늘·내일 시간별 예보와 주간 날씨</p></div>
+      <div class="controls">
+        <button id="refresh" type="button" aria-label="날씨 새로고침">↻ <span>새로고침</span></button>
+      </div>
+    </header>
+    <main id="weather" aria-busy="true">
+      <div class="status-line"><p id="status" role="status">날씨 화면을 불러오고 있습니다.</p><span id="updated">한국 표준시 · KST</span></div>
+      <section class="hero" aria-labelledby="now-title">
+        <div class="hero-copy"><p class="eyebrow" id="now-title">현재 날씨</p><h2>서울 서초</h2><div class="current"><strong id="current-temp">—<span>°</span></strong><div><div id="current-icon" class="weather-icon" aria-hidden="true">◌</div><p id="current-condition">확인 중</p></div></div><p id="comparison"></p></div>
+        <div class="hero-side"><p class="date" id="date"></p><div class="orb" aria-hidden="true"><span></span></div><dl class="current-details"><div><dt>습도</dt><dd id="humidity">—</dd></div><div><dt>바람</dt><dd id="wind">—</dd></div><div><dt>1시간 강수</dt><dd id="rain">—</dd></div></dl><p class="observation" id="observed-at">초단기실황 · 관측 대기</p></div>
+      </section>
+      <section class="days" aria-label="어제 오늘 내일 날씨"><article class="day-card" id="yesterday"></article><article class="day-card today" id="today"></article><article class="day-card" id="tomorrow"></article></section>
+      <section class="chart-panel" aria-labelledby="chart-title"><div class="section-head"><h2 id="chart-title">시간별 기온 비교</h2><div class="legend"><span class="yesterday">어제 실측</span><span class="today">오늘 예보</span><span class="tomorrow">내일 예보</span></div></div><div id="chart" class="chart" role="img" aria-label="시간별 기온 비교 그래프">기온 데이터를 기다리고 있습니다.</div></section>
+      <section class="hourly-panel" aria-labelledby="hourly-title"><div class="section-head"><h2 id="hourly-title">시간별 예보</h2><div class="tabs" role="group" aria-label="예보 날짜 선택"><button type="button" data-day="today" aria-pressed="true">오늘</button><button type="button" data-day="tomorrow" aria-pressed="false">내일</button></div></div><div id="hourly" class="hourly" tabindex="0" role="region" aria-label="시간별 기온 및 강수 예보">예보를 불러오는 중입니다.</div></section>
+      <p id="notice" class="notice" role="status" hidden></p>
+      <section class="hourly-panel week-panel" aria-labelledby="week-title">
+        <div class="section-head"><h2 id="week-title">주간 날씨</h2></div>
+        <p id="week-status" class="chart-note" role="status">주간 예보를 불러오는 중입니다.</p>
+        <div id="week" class="week-grid"></div>
+      </section>
+    </main>
+    <footer><p><strong>Atlas36</strong></p><p id="weather-source">화면 표시용 예시 데이터</p></footer>
+  </div>
+</body>
+</html>
