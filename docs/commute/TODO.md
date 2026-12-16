@@ -80,7 +80,8 @@ HTML, CSS, Vanilla JavaScript, Leaflet 1.9.4, OpenStreetMap, LocalStorage 및 �
 - [ ] 출퇴근 시간대 자동 전환
 - [ ] 아이폰 홈 화면 등록과 도착 전 알림
 - Worker는 `infra/commute/wrangler.toml`로 배포한다. 키는 Worker의 `SEOUL_SUBWAY_KEY`와 `SEOUL_BUS_KEY` 비밀 변수에 저장한다. 배포된 HTTPS 주소에 각각 `/subway`와 `/bus`를 붙여 페이지의 `commute-subway-endpoint`와 `commute-bus-endpoint`에 설정한다.
-- Worker는 승인된 서울시 공식 HTTP 주소로 버스와 열차를 조회하고, 압구정~대치 열차와 버스 응답을 캐시 데이터센터마다 120초간 재사용한다.
+- Worker는 승인된 서울시 공식 HTTP 주소로 버스와 열차를 조회한다. 버스 응답은 데이터센터마다 120초간, 3호선 응답은 모든 데이터센터에서 120초간 공유한다.
+- 3호선의 실제 API 요청은 서울 시간 기준 하루 960회까지 합산하며 실패한 요청도 센다. 한도에 도달하면 마지막 열차 정보와 중단 안내를 표시하고 자정부터 정상 조회를 재개한다.
 
 ## 7. API 발급처
 

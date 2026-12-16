@@ -9,3 +9,11 @@ SITE_ORIGIN = "https://ehtlas.github.io"
 
 [secrets]
 required = ["SEOUL_SUBWAY_KEY", "SEOUL_BUS_KEY"]
+
+[[durable_objects.bindings]]
+name = "SUBWAY_FEED"
+class_name = "SubwayFeed"
+
+[[migrations]]
+tag = "subway-feed-v1"
+new_sqlite_classes = ["SubwayFeed"]

@@ -6,6 +6,9 @@ const refreshSeconds = 120;
 const requestTimeout = 8000;
 const routeIds = { "541": "100100574", "4435": "122000001" };
 const pending = new Map();
+const subwayDailyLimit = 960;
+const dayMs = 24 * 60 * 60 * 1000;
+const seoulOffsetMs = 9 * 60 * 60 * 1000;
 
 async function getSubway(key) {
     // TOPIS documents this endpoint over HTTP. The visitor-facing route uses HTTPS.
@@ -28,6 +31,68 @@ async function getSubway(key) {
         .filter(train => stationNames.has(train.statnNm))
         .map(({ trainNo, statnNm, updnLine, trainSttus, statnTnm, recptnDt }) =>
             ({ trainNo, statnNm, updnLine, trainSttus, statnTnm, recptnDt }));
+}
+
+export class SubwayFeed {
+    constructor(ctx, env) {
+        this.storage = ctx.storage;
+        this.key = env.SEOUL_SUBWAY_KEY;
+    }
+
+    async fetch() {
+        // All regions use one object. Reserve a call before contacting Seoul,
+        // and share the in-flight request with any concurrent visitors.
+        this.pending ??= this.load().finally(() => { this.pending = undefined; });
+        return Response.json(await this.pending);
+    }
+
+    async load() {
+        const now = Date.now();
+        const day = Math.floor((now + seoulOffsetMs) / dayMs);
+        const saved = await this.storage.get("feed");
+        const count = saved?.day === day ? saved.count : 0;
+        const limited = entry => ({
+            realtimePositionList: entry?.trains ?? [],
+            dailyLimit: {
+                calls: subwayDailyLimit,
+                resetsAt: new Date((day + 1) * dayMs - seoulOffsetMs).toISOString(),
+                fetchedAt: entry?.fetchedAt ?? null
+            }
+        });
+
+        if (count >= subwayDailyLimit) return limited(saved);
+        if (saved?.day === day && saved.retryAt > now) {
+            return saved.failed ? null : { realtimePositionList: saved.trains };
+        }
+
+        const reserved = {
+            day,
+            count: count + 1,
+            trains: saved?.trains ?? [],
+            fetchedAt: saved?.fetchedAt ?? null,
+            retryAt: now + 30_000,
+            failed: true
+        };
+        await this.storage.put("feed", reserved);
+
+        let trains;
+        try {
+            trains = await getSubway(this.key);
+        } catch {
+            return reserved.count === subwayDailyLimit ? limited(reserved) : null;
+        }
+
+        const fetchedAt = Date.now();
+        const entry = {
+            ...reserved,
+            trains,
+            fetchedAt,
+            retryAt: fetchedAt + refreshSeconds * 1000,
+            failed: false
+        };
+        await this.storage.put("feed", entry);
+        return entry.count === subwayDailyLimit ? limited(entry) : { realtimePositionList: trains };
+    }
 }
 
 async function getBusItems(key, routeId, operation) {
@@ -108,9 +173,9 @@ export default {
         }
 
         const url = `${origin}${pathname}`;
-        const data = await cachedJson(url, refreshSeconds, async () => busRoute
-            ? getBus(key, routeIds[busRoute], url)
-            : { realtimePositionList: await getSubway(key) });
+        const data = busRoute
+            ? await cachedJson(url, refreshSeconds, () => getBus(key, routeIds[busRoute], url))
+            : await env.SUBWAY_FEED.getByName("line-3").fetch("https://subway.internal/").then(response => response.json());
         if (data === null) {
             return Response.json({ error: "upstream_unavailable" }, { status: 502, headers });
         }

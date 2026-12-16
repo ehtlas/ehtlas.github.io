@@ -157,6 +157,15 @@ h2 {
 .bus-marker.route-541 { background: var(--route-blue); }
 .bus-marker.route-4435 { background: var(--route-green); }
 
+.subway-limit {
+    margin: 12px 0;
+    padding: 9px 12px;
+    border: 1px solid currentColor;
+    border-radius: 8px;
+    color: var(--orange);
+    font-size: 13px;
+}
+
 .subway-head {
     display: flex;
     justify-content: space-between;
