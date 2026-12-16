@@ -52,6 +52,32 @@ const CONFIG = {
     ]
 };
 
+// 서울시 노선 순번 19~40. 같은 ARS를 다시 지나는 정류장도 순번으로 구분한다.
+const racketStops = [
+    ["22277", "코오롱아파트.양재1동주민센터"],
+    ["22279", "우면주공아파트.우면한라아파트"],
+    ["22281", "서울AI허브.한국교원단체총연합회"],
+    ["22667", "성촌마을입구"],
+    ["22604", "형촌마을입구"],
+    ["22285", "송동마을.서초힐스아파트"],
+    ["22288", "식유촌우면성당.서초호반써밋"],
+    ["22286", "송동마을.서초힐스아파트"],
+    ["22139", "서초아트자이아파트"],
+    ["22140", "서초동삼성아파트"],
+    ["22136", "서초역1번출구"],
+    ["22161", "교대역14번출구"],
+    ["22159", "서울교대사거리"],
+    ["22141", "서초유스센터.서초아트자이"],
+    ["22285", "송동마을.서초힐스아파트"],
+    ["22288", "식유촌우면성당.서초호반써밋"],
+    ["22286", "송동마을.서초힐스아파트"],
+    ["22424", "네이처힐5단지"],
+    ["22283", "네이처힐3.4단지"],
+    ["22282", "서울AI허브.한국교원단체총연합회"],
+    ["22280", "우면주공아파트.양재1동주민센터"],
+    ["22278", "우면코오롱아파트"]
+];
+
 const $ = id => document.getElementById(id);
 function savedKey(name) {
     try {
@@ -411,6 +437,7 @@ async function loadBus(routeNumber, signal) {
                 return { ...bus, directionKey, direction: directionKey === "unknown" ? bus.direction : directionLabels[directionKey] };
             }) : [],
         path: metadata.path ?? [],
+        routeStops,
         arrivals,
         errors,
         updated: positions.status === "fulfilled" || arrivalResults.some(result => result.status === "fulfilled")
@@ -564,7 +591,78 @@ function fitInterestStops(results) {
 
 // 13. 버스 도착 정보 표시
 
+function renderRacket({ routeStops = [], arrivals = [], buses = [], errors = [], demo = false } = {}) {
+    const start = routeStops.find(stop => stop.arsId === racketStops[0][0]);
+    const stopsBySequence = new Map(routeStops.map(stop => [Number(stop.seq), stop]));
+    const arrivalsBySequence = new Map(arrivals.map(stop => [stop.sequence, stop]));
+    const placed = new Set();
+
+    const stopLabel = (seq, side, tag = "") => {
+        const [arsId, name] = racketStops[seq - 1];
+        const sequence = Number(start?.seq) + seq - 1;
+        const officialStop = stopsBySequence.get(sequence);
+        const verified = officialStop?.arsId === arsId;
+        const arrival = verified ? arrivalsBySequence.get(sequence) : undefined;
+        const vehicles = verified ? buses.filter(bus => bus.sequence === sequence) : [];
+        vehicles.forEach(bus => placed.add(bus));
+        return `<div class="racket-label racket-${side}" role="group" aria-label="${seq}번 정류장">
+            <span class="stop-name">${escapeHTML(name)}</span>
+            <span class="stop-id">ARS ${arsId}${tag ? ` · <strong>${tag}</strong>` : ""}</span>
+            ${arrival ? `<div class="first-arrival">${escapeHTML(arrival.first)}</div>
+            <div class="second-arrival">다음 차량 · ${escapeHTML(arrival.second)}</div>` : ""}
+            ${vehicles.length ? `<div class="bus-vehicles">${vehicles.map(busChip).join("")}</div>` : ""}
+        </div>`;
+    };
+
+    const trunk = racketStops.slice(0, 8).map((_, index) => {
+        const left = index + 1;
+        const right = racketStops.length - index;
+        return `<li class="racket-row">
+            ${stopLabel(left, "left", index === 0 ? "출발" : "")}
+            <span class="racket-pair" aria-hidden="true"><span>${left}</span><span>${right}</span></span>
+            ${stopLabel(right, "right", index === 0 ? "도착" : "")}
+        </li>`;
+    }).join("");
+
+    // 시계방향으로 오른쪽을 내려가고 왼쪽으로 돌아온다.
+    const loop = [0, 1, 2].map(index => {
+        const right = 9 + index;
+        const left = 14 - index;
+        return `<div class="racket-row">
+            ${stopLabel(left, "left")}
+            <div class="racket-loop-nodes" aria-hidden="true"><span>${left}</span><span>${right}</span></div>
+            ${stopLabel(right, "right")}
+        </div>`;
+    }).join("");
+
+    const outside = buses.length - placed.size;
+    const messages = [
+        ...errors,
+        demo && "정류장 노선도 · 가상 차량은 하단 지도에 표시",
+        placed.size && "차량 번호는 서울시 API의 운행 순번에 따라 표시",
+        outside && !demo && `표시 구간 밖 또는 순번 미확인 차량 ${outside}대`
+    ].filter(Boolean);
+    $("bus4435").innerHTML = `
+        <div class="racket-diagram">
+            <div class="racket-row racket-directions">
+                <span class="racket-left">↓ 서초역 방면</span>
+                <span class="racket-right">↑ 개포동 방면</span>
+            </div>
+            <ol class="racket-trunk" aria-label="양방향 본선, 1~8번 및 15~22번">${trunk}</ol>
+            <div class="racket-loop" role="group" aria-label="시계방향 순환, 9번부터 14번">
+                <div class="racket-loop-track" aria-hidden="true"><i></i><i></i><i></i></div>
+                ${loop}
+            </div>
+            <p class="racket-loop-title">↻ 서초역·교대역 시계방향 순환</p>
+        </div>
+        ${messages.map(message => `<p class="description racket-message">${escapeHTML(message)}</p>`).join("")}`;
+}
+
 function renderBusLine(routeNumber, data) {
+    if (routeNumber === "4435") {
+        renderRacket(data);
+        return;
+    }
     const container = $(`bus${routeNumber}`);
     const left = container.scrollLeft;
     const directions = data.demo
@@ -848,8 +946,9 @@ async function refreshAll() {
                 routeLayers[route]?.clearLayers();
                 stopLayers[route]?.clearLayers();
 
-                $(`bus${route}`).textContent =
-                    "조회 실패: " + result.reason.message;
+                const message = "조회 실패: " + result.reason.message;
+                if (route === "4435") renderRacket({ errors: [message] });
+                else $(`bus${route}`).textContent = message;
 
                 errors.push(route);
             }
@@ -935,6 +1034,7 @@ window.addEventListener("pageshow", event => {
 
 document.addEventListener("DOMContentLoaded", () => {
     initMap();
+    renderRacket();
     renderSubway([]);
     $("mapDetails").addEventListener("toggle", () => {
         if (!$("mapDetails").open || !map) return;

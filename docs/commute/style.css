@@ -104,7 +104,151 @@ h2 {
 .line-scroll { overflow-x: auto; padding-bottom: 6px; }
 .line-scroll:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
 .bus-line.route-541 { --line-color: var(--route-blue); --label-color: var(--blue); }
-.bus-line.route-4435 { --line-color: var(--route-green); --label-color: var(--green); }
+
+.racket-intro { margin: -6px 0 14px; }
+
+.racket-diagram {
+    --racket-blue: #2563eb;
+    --racket-green: #059669;
+    --racket-purple: #7c3aed;
+    --racket-pair-size: 48px;
+    --racket-loop-width: clamp(58px, 22%, 132px);
+    --racket-loop-dot: 26px;
+    --racket-rail: 6px;
+    max-width: 700px;
+    margin-inline: auto;
+}
+
+.racket-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--racket-pair-size) minmax(0, 1fr);
+    align-items: center;
+}
+
+.racket-left { grid-column: 1; text-align: right; }
+.racket-right { grid-column: 3; text-align: left; }
+
+.racket-directions {
+    padding-block: 8px;
+    margin-bottom: 3px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.racket-directions span { grid-row: 1; padding-inline: 10px; }
+.racket-directions .racket-left { color: var(--blue); }
+.racket-directions .racket-right { color: var(--green); }
+
+.racket-trunk {
+    position: relative;
+    margin: 0;
+    padding: 0 0 8px;
+    list-style: none;
+}
+
+.racket-trunk::before {
+    content: "";
+    position: absolute;
+    inset: 25px auto 0 50%;
+    transform: translateX(-50%);
+    width: calc(var(--racket-rail) * 2);
+    background: linear-gradient(to right, var(--racket-blue) 50%, var(--racket-green) 50%);
+}
+
+.racket-label {
+    padding: 10px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.racket-label .stop-name { line-height: 1.35; word-break: keep-all; }
+.racket-label .stop-id { font-variant-numeric: tabular-nums; }
+.racket-label .first-arrival { font-size: 13px; }
+.racket-label .second-arrival { font-size: 11px; }
+.racket-label .bus-vehicles {
+    display: flex;
+    flex-wrap: wrap;
+    margin-top: 4px;
+}
+.racket-left .bus-vehicles { justify-content: flex-end; }
+
+.racket-pair {
+    z-index: 1;
+    display: flex;
+    width: var(--racket-pair-size);
+    aspect-ratio: 1;
+    overflow: hidden;
+    border: 2px solid var(--card);
+    border-radius: 50%;
+    font-size: 12px;
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+}
+
+.racket-pair span { flex: 1; display: grid; place-items: center; color: #fff; }
+.racket-pair span:first-child { background: var(--racket-blue); }
+.racket-pair span:last-child { background: var(--racket-green); color: #061f17; }
+
+.racket-loop { position: relative; padding-block: 13px; }
+.racket-loop .racket-row {
+    position: relative;
+    grid-template-columns: minmax(0, 1fr) var(--racket-loop-width) minmax(0, 1fr);
+}
+.racket-loop .racket-left { padding-right: 20px; }
+.racket-loop .racket-right { padding-left: 20px; }
+
+.racket-loop-track {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(var(--racket-loop-width) + var(--racket-rail));
+    border: var(--racket-rail) solid var(--racket-purple);
+    border-radius: 24px;
+}
+
+.racket-loop-track i {
+    position: absolute;
+    top: 33%;
+    width: 10px;
+    height: 10px;
+    border-top: 3px solid var(--racket-purple);
+    border-right: 3px solid var(--racket-purple);
+}
+.racket-loop-track i:nth-child(1) { left: -8px; transform: rotate(-45deg); }
+.racket-loop-track i:nth-child(2) { right: -8px; transform: rotate(135deg); }
+.racket-loop-track i:nth-child(3) {
+    top: auto;
+    bottom: -8px;
+    left: 50%;
+    transform: translateX(-50%) rotate(-135deg);
+}
+
+.racket-loop-nodes { display: flex; justify-content: space-between; align-items: center; }
+.racket-loop-nodes span {
+    display: grid;
+    place-items: center;
+    width: var(--racket-loop-dot);
+    aspect-ratio: 1;
+    border: 2px solid var(--card);
+    border-radius: 50%;
+    background: var(--racket-purple);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+}
+.racket-loop-nodes span:first-child { transform: translateX(-50%); }
+.racket-loop-nodes span:last-child { transform: translateX(50%); }
+
+.racket-loop-title {
+    margin: 8px 0 0;
+    text-align: center;
+    color: var(--secondary);
+    font-size: 13px;
+    font-weight: 600;
+}
+.racket-message { margin: 10px 0 0; font-size: 12px; }
 
 .bus-direction + .bus-direction { margin-top: 14px; }
 
