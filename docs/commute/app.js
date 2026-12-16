@@ -625,23 +625,24 @@ function renderRacket({ routeStops = [], arrivals = [], buses = [], errors = [],
     };
 
     const trunk = racketStops.slice(0, 8).map((_, index) => {
-        const left = racketStops.length - index;
-        const right = index + 1;
-        return `<li class="racket-row">
-            ${stopLabel(left, "left")}
-            <span class="racket-pair" aria-hidden="true"><span>${left}</span><span>${right}</span></span>
-            ${stopLabel(right, "right")}
+        const outbound = index + 1;
+        const inbound = racketStops.length - index;
+        return `<li class="racket-column">
+            ${stopLabel(outbound, "upper")}
+            <span class="racket-pair" aria-hidden="true"><span>${outbound}</span><span>${inbound}</span></span>
+            <span class="racket-trunk-arrows" aria-hidden="true"></span>
+            ${stopLabel(inbound, "lower")}
         </li>`;
     }).join("");
 
-    // 시계방향으로 오른쪽을 내려가고 왼쪽으로 돌아온다.
+    // 위쪽 선을 따라 오른쪽으로 진행한 다음, 아래쪽 선으로 돌아온다.
     const loop = [0, 1, 2].map(index => {
-        const right = 9 + index;
-        const left = 14 - index;
-        return `<div class="racket-row">
-            ${stopLabel(left, "left")}
-            <div class="racket-loop-nodes" aria-hidden="true"><span>${left}</span><span>${right}</span></div>
-            ${stopLabel(right, "right")}
+        const outbound = 9 + index;
+        const inbound = 14 - index;
+        return `<div class="racket-column">
+            ${stopLabel(outbound, "upper")}
+            <div class="racket-loop-nodes" aria-hidden="true"><span>${outbound}</span><span>${inbound}</span></div>
+            ${stopLabel(inbound, "lower")}
         </div>`;
     }).join("");
 
@@ -653,19 +654,15 @@ function renderRacket({ routeStops = [], arrivals = [], buses = [], errors = [],
         !placed.size && routeStops.length > 0 && !errors.length && "표시 구간에서 확인된 실시간 차량이 없습니다.",
         outside && !demo && `표시 구간 밖 또는 순번 미확인 차량 ${outside}대`
     ].filter(Boolean);
-    $("bus4435").innerHTML = `
+    $("bus4435Diagram").innerHTML = `
         <div class="racket-diagram">
-            <div class="racket-row racket-directions">
-                <span class="racket-left">↑ 개포동 방면</span>
-                <span class="racket-right">↓ 서초역 방면</span>
-            </div>
             <ol class="racket-trunk" aria-label="양방향 본선, 1~8번 및 15~22번">${trunk}</ol>
             <div class="racket-loop" role="group" aria-label="시계방향 순환, 9번부터 14번">
                 <div class="racket-loop-track" aria-hidden="true"><i></i><i></i><i></i></div>
                 ${loop}
             </div>
-            <p class="racket-loop-title">↻ 서초역·교대역 시계방향 순환</p>
-        </div>
+        </div>`;
+    $("bus4435Details").innerHTML = `
         ${demo ? "" : renderBusArrivals(arrivals)}
         ${messages.map(message => `<p class="description racket-message">${escapeHTML(message)}</p>`).join("")}`;
 }
@@ -684,12 +681,13 @@ function renderNorthbound({ routeStops = [], arrivals = [], buses = [], errors =
                 ${vehicles.length ? `<div class="bus-vehicles">${vehicles.map(busChip).join("")}</div>` : ""}
             </div>
         </li>`;
-    }).reverse().join("");
+    }).join("");
     const messages = [
         ...errors,
         demo && "정류장 노선도 · 가상 차량은 하단 지도에 표시"
     ].filter(Boolean);
-    $("bus541").innerHTML = `<ol class="northbound-line" reversed>${rows}</ol>
+    $("bus541Diagram").innerHTML = `<ol class="northbound-line">${rows}</ol>`;
+    $("bus541Details").innerHTML = `
         ${demo ? "" : renderBusArrivals(arrivals)}
         ${messages.map(message => `<p class="description racket-message">${escapeHTML(message)}</p>`).join("")}`;
 }
