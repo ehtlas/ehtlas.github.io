@@ -1,5 +1,5 @@
 :root {
-    color-scheme: light dark;
+    color-scheme: light;
     --background: #e9eff9;
     --card: #f6f9ff;
     --text: #17283e;
@@ -522,8 +522,9 @@ footer a { color: inherit; }
     .station-column .stop-name { font-size: 12px; overflow-wrap: anywhere; }
 }
 
-@media (prefers-color-scheme: dark) {
+@media (min-width: 601px) and (hover: hover) and (prefers-color-scheme: dark) {
     :root {
+        color-scheme: dark;
         --background: #111826;
         --card: #253347;
         --text: #f0f4fb;
