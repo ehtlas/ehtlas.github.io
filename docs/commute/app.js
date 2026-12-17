@@ -597,7 +597,7 @@ function fitInterestStops(results) {
 function renderBusArrivals(arrivals) {
     if (!arrivals.length) return "";
     return `<section class="bus-arrivals">
-        <h4>정류장 도착 정보</h4>
+        <h3>정류장 도착 정보</h3>
         <ul>${arrivals.map(({ name, first, second }) => `<li>
             <span class="stop-name">${escapeHTML(name)}</span>
             <div class="bus-arrival-times">
@@ -831,93 +831,78 @@ function demoSubway() {
 }
 
 
-// 17. 전체 데이터 동시 갱신
+// 17. 선택한 탭의 데이터 갱신
 
-async function refreshAll() {
-    if (document.hidden || (activeRefresh && !activeRefresh.signal.aborted)) return;
-    const refresh = new AbortController();
-    activeRefresh = refresh;
-    $("refreshBtn").disabled = true;
+async function refreshBusData(signal) {
     const mapMessages = [];
     if (busDemo) mapMessages.push("가상 차량·정류장 위치");
     if (mapUnavailable) mapMessages.push("지도를 불러오지 못했습니다.");
     $("mapNotice").textContent = mapMessages.join(" · ");
     $("mapNotice").hidden = mapMessages.length === 0;
 
-    const demoLabel = busDemo && subwayDemo ? "DEMO · 가상 데이터"
-        : busDemo ? "버스 가상 데이터"
-            : subwayDemo ? "3호선 가상 데이터" : "";
-    $("status").textContent = busDemo && subwayDemo
-        ? "가상 데이터 갱신 중" : [demoLabel, "실시간 데이터 조회 중"].filter(Boolean).join(" · ");
+    const routes = ["541", "4435"];
+    const results = await Promise.allSettled(routes.map(route =>
+        busDemo ? demoBus(route) : loadBus(route, signal)
+    ));
+    if (signal.aborted) return;
+    latestResults = results;
+    const errors = [];
+    routes.forEach((route, index) => {
+        const result = results[index];
+        if (result.status === "fulfilled") {
+            renderBusMap(route, result.value);
+            busLineRenderers[route](result.value);
+            if (result.value.errors.length) errors.push(route);
+        } else {
+            busLayers[route]?.clearLayers();
+            routeLayers[route]?.clearLayers();
+            stopLayers[route]?.clearLayers();
+            busLineRenderers[route]({ errors: ["조회 실패: " + result.reason.message] });
+            errors.push(route);
+        }
+    });
+    fitInterestStops(results);
+    const updated = results.some(result => result.status === "fulfilled" && result.value.updated);
+    return { errors, updated };
+}
+
+async function refreshSubwayData(signal) {
+    try {
+        const result = subwayDemo ? { trains: demoSubway() } : await loadSubway(signal);
+        if (signal.aborted) return;
+        renderSubwayPause(result);
+        renderSubway(result.trains);
+        if (!result.trains.length) $("subwayLine").prepend("표시 구간 열차 정보 없음");
+        const pauseStatus = result.dailyLimit ? "3호선 오늘 조회 종료"
+            : result.scheduledPause ? "3호선 오전 6시 조회 시작" : "";
+        return { errors: [], updated: !pauseStatus, pauseStatus };
+    } catch (error) {
+        if (signal.aborted) return;
+        renderSubwayPause();
+        renderSubway([]);
+        $("subwayLine").prepend(error.message);
+        return { errors: ["3호선"], updated: false };
+    }
+}
+
+let activeTab = "tabMorning";
+
+async function refreshAll() {
+    if (document.hidden || (activeRefresh && !activeRefresh.signal.aborted)) return;
+    const refresh = new AbortController();
+    activeRefresh = refresh;
+    $("refreshBtn").disabled = true;
+
+    const outing = activeTab === "tabOuting";
+    const demo = outing ? subwayDemo : busDemo;
+    $("status").textContent = demo ? "가상 데이터 갱신 중" : "실시간 데이터 조회 중";
 
     try {
-        const subway = (subwayDemo ? Promise.resolve({ trains: demoSubway() }) : loadSubway(refresh.signal))
-            .then(result => {
-                if (!refresh.signal.aborted) {
-                    const { trains } = result;
-                    renderSubwayPause(result);
-                    renderSubway(trains);
-                    if (!trains.length) $("subwayLine").prepend("표시 구간 열차 정보 없음");
-                }
-                return result;
-            }, error => {
-                if (!refresh.signal.aborted) {
-                    renderSubwayPause();
-                    renderSubway([]);
-                    $("subwayLine").prepend(error.message);
-                }
-                throw error;
-            });
-
-        const results = await Promise.allSettled([
-            busDemo
-                ? demoBus("541")
-                : loadBus("541", refresh.signal),
-
-            busDemo
-                ? demoBus("4435")
-                : loadBus("4435", refresh.signal),
-
-            subway
-        ]);
-
+        const result = await (outing ? refreshSubwayData(refresh.signal) : refreshBusData(refresh.signal));
         if (refresh.signal.aborted) return;
-        latestResults = results;
-        const errors = [];
-
-        ["541", "4435"].forEach((route, i) => {
-            const result = results[i];
-
-            if (result.status === "fulfilled") {
-                renderBusMap(route, result.value);
-                busLineRenderers[route](result.value);
-
-                if (result.value.errors.length) {
-                    errors.push(route);
-                }
-
-            } else {
-                busLayers[route]?.clearLayers();
-                routeLayers[route]?.clearLayers();
-                stopLayers[route]?.clearLayers();
-
-                const message = "조회 실패: " + result.reason.message;
-                busLineRenderers[route]({ errors: [message] });
-
-                errors.push(route);
-            }
-        });
-
-        fitInterestStops(results);
-        if (results[2].status === "rejected") errors.push("3호선");
-        const subwayResult = results[2].status === "fulfilled" ? results[2].value : undefined;
-        const subwayPauseStatus = subwayResult?.dailyLimit ? "3호선 오늘 조회 종료"
-            : subwayResult?.scheduledPause ? "3호선 오전 6시 조회 시작" : "";
-
-        const updated = (!subwayDemo && subwayResult && !subwayPauseStatus) ||
-            (!busDemo && results.slice(0, 2).some(result => result.status === "fulfilled" && result.value.updated));
-        if (updated || (busDemo && subwayDemo)) $("lastUpdated").textContent =
-            "마지막 성공 " + new Date().toLocaleTimeString(
+        const { errors, updated, pauseStatus } = result;
+        if (updated) $("lastUpdated").textContent =
+            (demo ? "마지막 갱신 " : "마지막 성공 ") + new Date().toLocaleTimeString(
                 "ko-KR",
                 {
                     hour12: false,
@@ -928,21 +913,57 @@ async function refreshAll() {
                 }
             );
 
-        const liveStatus = errors.length
+        $("status").textContent = errors.length
             ? `${updated ? "일부 조회 실패" : "조회 실패"} · ${errors.join(", ")}`
-            : subwayPauseStatus || (busDemo && subwayDemo) ? "" : "실시간 API 조회 완료";
-        $("status").textContent = [demoLabel, liveStatus, subwayPauseStatus].filter(Boolean).join(" · ");
-
+            : pauseStatus || (demo ? "DEMO · 가상 데이터" : "실시간 API 조회 완료");
     } catch {
-        $("status").textContent = "갱신 오류";
-
-        // API 인증키가 콘솔에 출력되지 않도록 주의
+        if (!refresh.signal.aborted) $("status").textContent = "갱신 오류";
     } finally {
         if (activeRefresh === refresh) {
             activeRefresh = undefined;
             $("refreshBtn").disabled = false;
         }
     }
+}
+
+function initCommuteTabs() {
+    const tablist = $("commuteTabs");
+    const tabs = Array.from(tablist.querySelectorAll('[role="tab"]'));
+    tablist.addEventListener("click", event => {
+        const selected = event.target.closest('[role="tab"]');
+        if (!selected) return;
+        const changed = selected.id !== activeTab;
+        activeTab = selected.id;
+        for (const tab of tabs) {
+            const active = tab === selected;
+            tab.setAttribute("aria-selected", String(active));
+            tab.tabIndex = active ? 0 : -1;
+            $(tab.getAttribute("aria-controls")).hidden = !active;
+        }
+        if (!changed) return;
+        const mapDetails = $("mapDetails");
+        mapDetails.hidden = activeTab === "tabOuting";
+        if (!mapDetails.hidden && mapDetails.open) map?.invalidateSize({ pan: false });
+        $("lastUpdated").textContent = "갱신 기록 없음";
+        pause();
+        refreshAll();
+        startTimer();
+    });
+
+    tablist.addEventListener("keydown", event => {
+        const index = tabs.indexOf(event.target);
+        const last = tabs.length - 1;
+        const next = {
+            ArrowLeft: index === 0 ? last : index - 1,
+            ArrowRight: index === last ? 0 : index + 1,
+            Home: 0,
+            End: last
+        }[event.key];
+        if (index < 0 || next === undefined) return;
+        event.preventDefault();
+        tabs.forEach((tab, i) => { tab.tabIndex = i === next ? 0 : -1; });
+        tabs[next].focus();
+    });
 }
 
 
@@ -990,7 +1011,7 @@ document.addEventListener("DOMContentLoaded", () => {
     initMap();
     renderNorthbound();
     renderBus4435();
-    renderSubway([]);
+    initCommuteTabs();
     $("mapDetails").addEventListener("toggle", () => {
         if (!$("mapDetails").open || !map) return;
         map.invalidateSize({ pan: false });

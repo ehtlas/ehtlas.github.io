@@ -103,8 +103,19 @@ h2 {
 
 .line-scroll { overflow-x: auto; padding-bottom: 6px; }
 .line-scroll:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
-.commute-section > h2 { margin: 16px 0 10px; }
-.bus-line > h3 { margin: 0 0 14px; font-size: 18px; }
+.commute-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+    margin-bottom: 14px;
+    padding: 4px;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    background: var(--card);
+}
+.commute-tabs button { border-color: transparent; color: var(--secondary); }
+.commute-tabs button[aria-selected="true"] { background: var(--blue); color: var(--card); }
+.commute-tabs button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 .bus-line.route-541 { --bus-track-color: #2563eb; --label-color: var(--blue); }
 
 .bus-route-line {
@@ -219,7 +230,7 @@ h2 {
     border-top: 1px solid var(--border);
 }
 
-.bus-arrivals h4 { margin: 0 0 4px; font-size: 14px; }
+.bus-arrivals h3 { margin: 0 0 4px; font-size: 14px; }
 .bus-arrivals ul { margin: 0; padding: 0; list-style: none; }
 .bus-arrivals li {
     display: grid;
