@@ -183,7 +183,6 @@ h2 {
     box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--bus-track-color), 0 0 0 6px var(--card);
 }
 
-.route-summary { margin: -6px 0 14px; }
 .bus-route-info {
     min-width: 0;
     padding: 5px 4px;
