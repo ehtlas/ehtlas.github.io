@@ -3,10 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#f5f6f8">
+    <meta name="theme-color" content="#e9eff9" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#111826" media="(prefers-color-scheme: dark)">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="commute-subway-endpoint" content="https://ehtlas-commute.eunhohobby.workers.dev/subway">
     <meta name="commute-bus-endpoint" content="https://ehtlas-commute.eunhohobby.workers.dev/bus">
+    <meta name="commute-weather-endpoint" content="https://ehtlas-weather.eunhohobby.workers.dev/weather?location=seocho">
     <title>My Commute</title>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
           integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
@@ -37,6 +39,30 @@
                 <p class="description swipe-help">좌우로 밀어 전체 정류장 보기</p>
                 <div id="bus4435InboundDiagram" class="line-scroll" tabindex="0" role="region" aria-label="4435번 오는 편 노선도"></div>
                 <div id="bus4435InboundDetails"></div>
+            </section>
+            <section id="commuteWeather" class="weather-card" aria-labelledby="weatherTitle">
+                <div class="weather-head">
+                    <div>
+                        <h2 id="weatherTitle">서초구 날씨</h2>
+                        <p id="weatherCondition" class="weather-condition" hidden></p>
+                    </div>
+                    <span id="weatherIcon" class="weather-icon" aria-hidden="true" hidden></span>
+                </div>
+                <div class="weather-range" aria-label="오늘 최고·최저 기온">
+                    <div class="weather-value">
+                        <span class="weather-label">오늘 최고</span>
+                        <strong id="weatherHigh">—</strong>
+                        <span id="weatherHighDelta" class="weather-delta" hidden></span>
+                    </div>
+                    <div class="weather-value">
+                        <span class="weather-label">오늘 최저</span>
+                        <strong id="weatherLow">—</strong>
+                        <span id="weatherLowDelta" class="weather-delta" hidden></span>
+                    </div>
+                </div>
+                <p id="weatherNote" class="weather-note" hidden></p>
+                <p id="weatherStatus" class="weather-note" role="status">날씨를 불러오는 중</p>
+                <a class="weather-source" href="../weather/">서초 날씨 자세히 <span aria-hidden="true">↗</span></a>
             </section>
         </section>
         <section id="commuteEvening" role="tabpanel" aria-labelledby="tabEvening" hidden>

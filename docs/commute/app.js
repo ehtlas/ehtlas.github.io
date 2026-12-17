@@ -96,6 +96,7 @@ const busKey = savedKey("busKey");
 const subwayKey = savedKey("subwayKey");
 const busEndpoint = document.querySelector('meta[name="commute-bus-endpoint"]').content;
 const subwayEndpoint = document.querySelector('meta[name="commute-subway-endpoint"]').content;
+const weatherEndpoint = document.querySelector('meta[name="commute-weather-endpoint"]').content;
 const busDemo = !busEndpoint && !busKey;
 const subwayDemo = !subwayEndpoint && !subwayKey;
 
@@ -924,6 +925,103 @@ async function refreshSubwayData(signal) {
 
 let activeTab = "tabMorning";
 
+// 출근 탭에서 교통 데이터와 별도로 5분마다 날씨를 확인한다.
+let weatherRequest;
+let weatherData;
+let weatherCheckedAt = 0;
+let weatherRetryAt = 0;
+
+const weatherNumber = new Intl.NumberFormat("ko-KR", { maximumFractionDigits: 1 });
+
+function weatherToday(now = Date.now()) {
+    return new Date(now + 9 * 60 * 60 * 1000).toISOString().slice(0, 10).replaceAll("-", "");
+}
+
+function commuteWeatherCondition(data, now) {
+    const hour = new Date(now + 9 * 60 * 60 * 1000).getUTCHours();
+    const forecast = data.today.hours?.reduce((best, slot) =>
+        !best || Math.abs(slot.hour - hour) < Math.abs(best.hour - hour) ? slot : best, null);
+    const observed = data.current?.date === data.todayKey && Number(data.current.time?.slice(0, 2)) === hour
+        ? data.current.pty : undefined;
+    const precipitation = observed ?? forecast?.pty;
+    if ([2, 6].includes(precipitation)) return { kind: "snow", icon: "❄", label: "비·눈" };
+    if ([3, 7].includes(precipitation)) return { kind: "snow", icon: "❄", label: "눈" };
+    if ([1, 4, 5].includes(precipitation)) return { kind: "rain", icon: "☂", label: precipitation === 4 ? "소나기" : "비" };
+    if (forecast?.sky === 1) return { kind: "clear", icon: "☀", label: "맑음" };
+    if (forecast?.sky === 3) return { kind: "cloud", icon: "⛅", label: "구름 많음" };
+    if (forecast?.sky === 4) return { kind: "cloud", icon: "☁", label: "흐림" };
+    return { kind: "", icon: "", label: "" };
+}
+
+function renderCommuteWeather(data, now = Date.now()) {
+    const condition = data ? commuteWeatherCondition(data, now) : { kind: "", icon: "", label: "" };
+    $("commuteWeather").dataset.weather = condition.kind;
+    $("weatherIcon").textContent = condition.icon;
+    $("weatherIcon").hidden = !condition.icon;
+    $("weatherCondition").textContent = condition.label;
+    $("weatherCondition").hidden = !condition.label;
+
+    for (const [field, suffix] of [["max", "High"], ["min", "Low"]]) {
+        const value = data?.today[field];
+        const yesterday = data?.yesterday?.[field];
+        $(`weather${suffix}`).textContent = Number.isFinite(value) ? `${weatherNumber.format(value)}°` : "—";
+        const comparison = $(`weather${suffix}Delta`);
+        comparison.hidden = !Number.isFinite(value) || !Number.isFinite(yesterday);
+        if (!comparison.hidden) {
+            const difference = Math.round((value - yesterday) * 10) / 10;
+            comparison.textContent = difference
+                ? `어제보다 ${weatherNumber.format(Math.abs(difference))}° ${difference > 0 ? "높음" : "낮음"}`
+                : "어제와 같음";
+        } else {
+            comparison.textContent = "";
+        }
+    }
+
+    const notes = [];
+    const yesterday = data?.yesterday;
+    if (yesterday?.count) {
+        const partial = yesterday.count < yesterday.expected ? ` · ${yesterday.count}/${yesterday.expected}개 수신` : "";
+        notes.push(`어제 비교는 서초 관측 06~21시 기준${partial}`);
+    } else if (data) {
+        notes.push("어제 관측 자료 없음");
+    }
+    if (data?.today.rangeType === "available") notes.push("오늘은 수신된 예보 시간대 기준");
+    $("weatherNote").textContent = notes.join(" · ");
+    $("weatherNote").hidden = !notes.length;
+}
+
+async function refreshCommuteWeather(force) {
+    if (document.hidden || activeTab !== "tabMorning" || (weatherRequest && !weatherRequest.signal.aborted)) return;
+    const now = Date.now();
+    if (weatherData && weatherData.todayKey !== weatherToday(now)) {
+        weatherData = undefined;
+        weatherCheckedAt = weatherRetryAt = 0;
+        renderCommuteWeather();
+    }
+    if (!force && (now < weatherRetryAt || (weatherData && now - weatherCheckedAt < 300_000))) return;
+
+    const controller = new AbortController();
+    weatherRequest = controller;
+    const status = $("weatherStatus");
+    if (!weatherData) status.textContent = "날씨를 불러오는 중";
+    try {
+        const data = await fetchData(weatherEndpoint, controller.signal);
+        if (controller.signal.aborted) return;
+        if (!data.today || data.todayKey !== weatherToday()) throw new Error("오늘 날씨 미수신");
+        weatherData = data;
+        weatherCheckedAt = Date.now();
+        weatherRetryAt = 0;
+        renderCommuteWeather(data);
+        status.textContent = "";
+    } catch {
+        if (controller.signal.aborted) return;
+        weatherRetryAt = Date.now() + 60_000;
+        status.textContent = weatherData ? "날씨 갱신 실패 · 마지막 수신 자료" : "날씨를 불러오지 못했습니다";
+    } finally {
+        if (weatherRequest === controller) weatherRequest = undefined;
+    }
+}
+
 async function refreshAll() {
     if (document.hidden || (activeRefresh && !activeRefresh.signal.aborted)) return;
     const refresh = new AbortController();
@@ -933,6 +1031,7 @@ async function refreshAll() {
     const outing = activeTab === "tabOuting";
     const demo = outing ? subwayDemo : busDemo;
     $("status").textContent = demo ? "가상 데이터 갱신 중" : "실시간 데이터 조회 중";
+    refreshCommuteWeather(false);
 
     try {
         const result = await (outing ? refreshSubwayData(refresh.signal) : refreshBusData(refresh.signal));
@@ -1020,6 +1119,7 @@ function startTimer() {
 function pause() {
     clearInterval(timer);
     activeRefresh?.abort();
+    weatherRequest?.abort();
 }
 
 document.addEventListener(
@@ -1054,7 +1154,10 @@ document.addEventListener("DOMContentLoaded", () => {
         map.invalidateSize({ pan: false });
         fitInterestStops(latestResults);
     });
-    $("refreshBtn").addEventListener("click", refreshAll);
+    $("refreshBtn").addEventListener("click", () => {
+        refreshCommuteWeather(true);
+        refreshAll();
+    });
     refreshAll();
     startTimer();
 });
