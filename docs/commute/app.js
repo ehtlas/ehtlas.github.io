@@ -628,7 +628,7 @@ function getDiagramStops(routeNumber, stops, routeStops, buses) {
 function renderBusStopLine(diagramId, stops, start = 1) {
     const diagram = $(diagramId);
     if (!diagram.firstElementChild) {
-        diagram.innerHTML = `<ol class="bus-route-line" start="${start}" style="--bus-stop-count: ${stops.length}">
+        diagram.innerHTML = `<ol class="bus-route-line" start="${start}">
             ${stops.map(({ name, hasArrivalInfo }, index) => {
                 const number = start + index;
                 const nameId = `${diagramId}-stop-${number}`;

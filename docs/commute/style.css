@@ -120,9 +120,10 @@ h2 {
 
 .bus-route-line {
     display: grid;
-    grid-template-columns: repeat(var(--bus-stop-count), minmax(0, 1fr));
+    grid-auto-flow: column;
+    grid-auto-columns: 80px;
     grid-template-rows: 44px 44px auto;
-    min-width: calc(var(--bus-stop-count) * var(--bus-stop-width, 90px));
+    width: max-content;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -186,7 +187,7 @@ h2 {
     z-index: 1;
     display: grid;
     place-items: center;
-    width: 30px;
+    width: 26px;
     aspect-ratio: 1;
     border-radius: 50%;
     background: var(--bus-track-color);
@@ -197,7 +198,7 @@ h2 {
 }
 
 .bus-route-arrival-stop .bus-stop-toggle > span {
-    box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--bus-track-color), 0 0 0 6px var(--card);
+    box-shadow: inset 0 0 0 2px var(--bus-track-color), inset 0 0 0 4px var(--card), 0 0 0 3px var(--card);
 }
 
 .bus-stop-name {
@@ -225,7 +226,6 @@ h2 {
 .bus-line.route-4435 {
     --bus-track-color: #166534;
     --label-color: var(--green);
-    --bus-stop-width: 80px;
 }
 
 .bus-route-message { margin: 10px 0 0; font-size: 12px; }
