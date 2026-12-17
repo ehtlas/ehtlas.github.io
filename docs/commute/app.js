@@ -594,15 +594,17 @@ function fitInterestStops(results) {
 
 // 13. 버스 도착 정보 표시
 
-function renderBusArrivals(arrivals) {
+function renderBusArrivals(routeNumber, arrivals) {
     if (!arrivals.length) return "";
-    return `<section class="bus-arrivals">
-        <h3>정류장 도착 정보</h3>
+    return `<section class="bus-arrivals" aria-label="버스 도착 시간">
         <ul>${arrivals.map(({ name, first, second }) => `<li>
-            <span class="stop-name">${escapeHTML(name)}</span>
-            <div class="bus-arrival-times">
-                <div class="first-arrival">${escapeHTML(first)}</div>
-                <div class="second-arrival">다음 차량 · ${escapeHTML(second)}</div>
+            <span class="bus-arrival-route">${routeNumber}번</span>
+            <div class="bus-arrival-stop">
+                <span class="stop-name">${escapeHTML(name)}</span>
+                <div class="bus-arrival-times">
+                    <span class="first-arrival">${escapeHTML(first)}</span>
+                    <span class="second-arrival">다음 ${escapeHTML(second)}</span>
+                </div>
             </div>
         </li>`).join("")}</ul>
     </section>`;
@@ -614,20 +616,53 @@ function getDiagramStops(routeNumber, stops, routeStops, buses) {
     return stops.map(([arsId, name], index) => {
         const sequence = Number(start?.seq) + index;
         const verified = stopsBySequence.get(sequence)?.arsId === arsId;
-        const vehicles = verified ? buses.filter(bus => bus.sequence === sequence) : [];
-        return { name, vehicles, hasArrivalInfo: isBusArrivalStop(routeNumber, name) };
+        const vehicleNumbers = verified
+            ? buses.filter(bus => bus.sequence === sequence)
+                .map(bus => String(bus.number ?? "").trim().replace(/^서울\s*/, ""))
+                .filter(Boolean)
+            : [];
+        return { name, vehicleNumbers, hasArrivalInfo: isBusArrivalStop(routeNumber, name) };
     });
 }
 
-function renderBusStopLine(stops, start = 1, vehicleLabel = "") {
-    return `<ol class="bus-route-line" start="${start}" style="--bus-stop-count: ${stops.length}">${stops.map(({ name, vehicles, hasArrivalInfo }, index) => `
-        <li class="bus-route-stop${hasArrivalInfo ? " bus-route-arrival-stop" : ""}">
-            <span class="bus-route-track" aria-hidden="true"><span>${start + index}</span></span>
-            <div class="bus-route-info">
-                <span class="stop-name">${escapeHTML(name)}</span>
-                ${vehicles.length ? `<div class="bus-vehicles">${vehicles.map(bus => busChip(bus, vehicleLabel)).join("")}</div>` : ""}
-            </div>
-        </li>`).join("")}</ol>`;
+function renderBusStopLine(diagramId, stops, start = 1) {
+    const diagram = $(diagramId);
+    if (!diagram.firstElementChild) {
+        diagram.innerHTML = `<ol class="bus-route-line" start="${start}" style="--bus-stop-count: ${stops.length}">
+            ${stops.map(({ name, hasArrivalInfo }, index) => {
+                const number = start + index;
+                const nameId = `${diagramId}-stop-${number}`;
+                return `<li class="bus-route-stop${hasArrivalInfo ? " bus-route-arrival-stop" : ""}">
+                    <div class="bus-vehicles" title="운행 순번에 해당하는 정류장 구간의 차량"></div>
+                    <div class="bus-route-track">
+                        <button type="button" class="bus-stop-toggle" aria-expanded="false" aria-controls="${nameId}" aria-labelledby="${nameId}">
+                            <span aria-hidden="true">${number}</span>
+                        </button>
+                    </div>
+                    <span id="${nameId}" class="stop-name bus-stop-name" hidden>${escapeHTML(name)}</span>
+                </li>`;
+            }).join("")}
+        </ol>`;
+        diagram.addEventListener("click", event => {
+            const button = event.target.closest(".bus-stop-toggle");
+            if (!button) return;
+            const openButton = diagram.querySelector('.bus-stop-toggle[aria-expanded="true"]');
+            if (openButton) {
+                openButton.setAttribute("aria-expanded", "false");
+                $(openButton.getAttribute("aria-controls")).hidden = true;
+            }
+            if (button !== openButton) {
+                button.setAttribute("aria-expanded", "true");
+                $(button.getAttribute("aria-controls")).hidden = false;
+            }
+        });
+    }
+
+    diagram.querySelectorAll(".bus-vehicles").forEach((lane, index) => {
+        const chips = stops[index].vehicleNumbers
+            .map(number => `<span class="bus-chip">${escapeHTML(number)}</span>`).join("");
+        if (lane.innerHTML !== chips) lane.innerHTML = chips;
+    });
 }
 
 function renderBus4435({ routeStops = [], arrivals = [], buses = [], errors = [], demo = false } = {}) {
@@ -641,16 +676,13 @@ function renderBus4435({ routeStops = [], arrivals = [], buses = [], errors = []
         { key: "back", id: "bus4435Inbound", stops: stops.slice(morningStart, morningEnd), start: morningStart + 1 }
     ];
     for (const direction of directions) {
-        $(`${direction.id}Diagram`).innerHTML = renderBusStopLine(direction.stops, direction.start, "운행 중 ");
-        const hasVehicles = direction.stops.some(stop => stop.vehicles.length);
+        renderBusStopLine(`${direction.id}Diagram`, direction.stops, direction.start);
         const messages = [
             ...errors,
-            demo && "정류장 노선도 · 가상 차량은 하단 지도에 표시",
-            hasVehicles && "실시간 차량은 운행 순번에 해당하는 정류장 구간에 표시합니다.",
-            !hasVehicles && routeStops.length > 0 && !errors.length && "표시 구간에서 확인된 실시간 차량이 없습니다."
+            demo && "정류장 노선도 · 가상 차량은 하단 지도에 표시"
         ].filter(Boolean);
         $(`${direction.id}Details`).innerHTML = `
-            ${demo ? "" : renderBusArrivals(arrivals.filter(stop => stop.directionKey === direction.key))}
+            ${demo ? "" : renderBusArrivals("4435", arrivals.filter(stop => stop.directionKey === direction.key))}
             ${messages.map(message => `<p class="description bus-route-message">${escapeHTML(message)}</p>`).join("")}`;
     }
 }
@@ -661,18 +693,13 @@ function renderNorthbound({ routeStops = [], arrivals = [], buses = [], errors =
         ...errors,
         demo && "정류장 노선도 · 가상 차량은 하단 지도에 표시"
     ].filter(Boolean);
-    $("bus541Diagram").innerHTML = renderBusStopLine(stops);
+    renderBusStopLine("bus541Diagram", stops);
     $("bus541Details").innerHTML = `
-        ${demo ? "" : renderBusArrivals(arrivals)}
+        ${demo ? "" : renderBusArrivals("541", arrivals)}
         ${messages.map(message => `<p class="description bus-route-message">${escapeHTML(message)}</p>`).join("")}`;
 }
 
 const busLineRenderers = { "541": renderNorthbound, "4435": renderBus4435 };
-
-function busChip(bus, label = "") {
-    return `<span class="bus-chip">${label}${escapeHTML(bus.number || bus.id || "번호 미확인")}</span>`;
-}
-
 
 // 14. 지하철 노선도 표시
 
