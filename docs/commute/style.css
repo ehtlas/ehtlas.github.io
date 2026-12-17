@@ -109,9 +109,9 @@ h2 {
 
 .bus-route-line {
     display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
+    grid-template-columns: repeat(var(--bus-stop-count), minmax(0, 1fr));
     grid-template-rows: 38px auto;
-    min-width: 630px;
+    min-width: calc(var(--bus-stop-count) * var(--bus-stop-width, 90px));
     margin: 0;
     padding: 0;
     list-style: none;
@@ -196,11 +196,7 @@ h2 {
 .bus-line.route-4435 {
     --bus-track-color: #166534;
     --label-color: var(--green);
-}
-
-.route-4435 .bus-route-line {
-    grid-template-columns: repeat(11, minmax(0, 1fr));
-    min-width: 880px;
+    --bus-stop-width: 80px;
 }
 
 .bus-route-message { margin: 10px 0 0; font-size: 12px; }

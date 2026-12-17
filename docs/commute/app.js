@@ -47,9 +47,8 @@ const CONFIG = {
     ]
 };
 
-// 서울시 541번 노선 순번 48~54. 화면은 서초아트자이아파트부터 역순으로 배치한다.
+// 서울시 541번 노선 순번 49~54.
 const northboundStops = [
-    ["22288", "식유촌우면성당.서초호반써밋"],
     ["22347", "서초힐스아파트"],
     ["22286", "송동마을.서초힐스아파트"],
     ["22424", "네이처힐5단지"],
@@ -621,7 +620,7 @@ function getDiagramStops(routeNumber, stops, routeStops, buses) {
 }
 
 function renderBusStopLine(stops, start = 1, vehicleLabel = "") {
-    return `<ol class="bus-route-line" start="${start}">${stops.map(({ name, vehicles, hasArrivalInfo }, index) => `
+    return `<ol class="bus-route-line" start="${start}" style="--bus-stop-count: ${stops.length}">${stops.map(({ name, vehicles, hasArrivalInfo }, index) => `
         <li class="bus-route-stop${hasArrivalInfo ? " bus-route-arrival-stop" : ""}">
             <span class="bus-route-track" aria-hidden="true"><span>${start + index}</span></span>
             <div class="bus-route-info">
@@ -633,11 +632,13 @@ function renderBusStopLine(stops, start = 1, vehicleLabel = "") {
 
 function renderBus4435({ routeStops = [], arrivals = [], buses = [], errors = [], demo = false } = {}) {
     const stops = getDiagramStops("4435", bus4435Stops, routeStops, buses);
-    // 서초역1번출구(22136)가 서울시 API의 회차 지점이다.
+    // 가는 편은 회차 정류장(서초역1번출구) 직전인 서초동삼성아파트까지만 표시한다.
     const returnStart = 11;
+    const morningStart = returnStart - 2;
+    const morningEnd = 19; // 표시 순번 19번 네이처힐3.4단지까지 포함한다.
     const directions = [
-        { key: "out", id: "bus4435Outbound", stops: stops.slice(0, returnStart), start: 1 },
-        { key: "back", id: "bus4435Inbound", stops: stops.slice(returnStart), start: returnStart + 1 }
+        { key: "out", id: "bus4435Outbound", stops: stops.slice(0, returnStart - 1), start: 1 },
+        { key: "back", id: "bus4435Inbound", stops: stops.slice(morningStart, morningEnd), start: morningStart + 1 }
     ];
     for (const direction of directions) {
         $(`${direction.id}Diagram`).innerHTML = renderBusStopLine(direction.stops, direction.start, "운행 중 ");
