@@ -103,9 +103,11 @@ h2 {
 
 .line-scroll { overflow-x: auto; padding-bottom: 6px; }
 .line-scroll:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
-.bus-line.route-541 { --northbound-blue: #2563eb; --label-color: var(--blue); }
+.commute-section > h2 { margin: 16px 0 10px; }
+.bus-line > h3 { margin: 0 0 14px; font-size: 18px; }
+.bus-line.route-541 { --bus-track-color: #2563eb; --label-color: var(--blue); }
 
-.northbound-line {
+.bus-route-line {
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
     grid-template-rows: 38px auto;
@@ -115,51 +117,51 @@ h2 {
     list-style: none;
 }
 
-.northbound-stop {
+.bus-route-stop {
     display: grid;
     grid-row: 1 / -1;
     grid-template-rows: subgrid;
     min-width: 0;
 }
 
-.northbound-track {
+.bus-route-track {
     position: relative;
     display: grid;
     place-items: center;
 }
 
-.northbound-track::before, .northbound-track::after {
+.bus-route-track::before, .bus-route-track::after {
     content: "";
     position: absolute;
     top: 50%;
     transform: translateY(-50%);
 }
 
-.northbound-track::before {
+.bus-route-track::before {
     inset-inline: 0;
     height: 4px;
-    background: var(--northbound-blue);
+    background: var(--bus-track-color);
 }
 
-.northbound-track::after {
+.bus-route-track::after {
     right: -3px;
     z-index: 1;
     border-block: 5px solid transparent;
-    border-left: 6px solid var(--northbound-blue);
+    border-left: 6px solid var(--bus-track-color);
 }
 
-.northbound-stop:first-child .northbound-track::before { left: 50%; }
-.northbound-stop:last-child .northbound-track::before { right: 50%; }
-.northbound-stop:last-child .northbound-track::after { content: none; }
+.bus-route-stop:first-child .bus-route-track::before { left: 50%; }
+.bus-route-stop:last-child .bus-route-track::before { right: 50%; }
+.bus-route-stop:last-child .bus-route-track::after { content: none; }
 
-.northbound-track > span {
+.bus-route-track > span {
     z-index: 1;
     display: grid;
     place-items: center;
     width: 30px;
     aspect-ratio: 1;
     border-radius: 50%;
-    background: var(--northbound-blue);
+    background: var(--bus-track-color);
     color: white;
     font-size: 13px;
     font-weight: 700;
@@ -167,158 +169,37 @@ h2 {
 }
 
 .route-summary { margin: -6px 0 14px; }
-.northbound-info, .racket-label {
+.bus-route-info {
     min-width: 0;
     padding: 5px 4px;
     text-align: center;
     overflow-wrap: anywhere;
 }
 
-.northbound-info .stop-name, .racket-label .stop-name {
+.bus-route-info .stop-name {
     line-height: 1.35;
     word-break: keep-all;
     text-wrap: balance;
 }
 
-.northbound-info .bus-vehicles, .racket-label .bus-vehicles {
+.bus-route-info .bus-vehicles {
     display: flex;
     justify-content: center;
     flex-wrap: wrap;
     margin-top: 4px;
 }
 
-.racket-diagram {
-    --racket-outbound: #166534;
-    --racket-return: #198446;
-    --racket-loop: #047857;
+.bus-line.route-4435 {
+    --bus-track-color: #166534;
     --label-color: var(--green);
-    --racket-rail: 6px;
-    display: grid;
-    grid-template-columns: minmax(0, 8fr) minmax(0, 3fr);
-    grid-template-rows: minmax(44px, auto) 66px minmax(44px, auto);
+}
+
+.route-4435 .bus-route-line {
+    grid-template-columns: repeat(11, minmax(0, 1fr));
     min-width: 880px;
 }
 
-.racket-trunk, .racket-loop, .racket-column {
-    position: relative;
-    display: grid;
-    grid-row: 1 / -1;
-    grid-template-rows: subgrid;
-    min-width: 0;
-}
-
-.racket-trunk {
-    grid-template-columns: repeat(8, minmax(0, 1fr));
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-.racket-trunk::before {
-    content: "";
-    position: absolute;
-    grid-area: 2 / 1 / 3 / -1;
-    inset: 50% 0 auto calc(100% / 16);
-    transform: translateY(-50%);
-    height: calc(var(--racket-rail) * 2);
-    background: linear-gradient(to bottom, var(--racket-outbound) 50%, var(--racket-return) 50%);
-}
-
-.racket-upper { grid-area: 1 / 1; align-self: end; }
-.racket-lower { grid-area: 3 / 1; align-self: start; }
-
-.racket-pair {
-    grid-row: 2;
-    grid-column: 1;
-    place-self: center;
-    z-index: 1;
-    display: flex;
-    flex-direction: column;
-    width: 42px;
-    aspect-ratio: 1;
-    overflow: hidden;
-    border: 2px solid var(--card);
-    border-radius: 50%;
-    font-size: 12px;
-    font-weight: 750;
-    font-variant-numeric: tabular-nums;
-}
-
-.racket-pair span { flex: 1; display: grid; place-items: center; color: white; }
-.racket-pair span:first-child { background: var(--racket-outbound); }
-.racket-pair span:last-child { background: var(--racket-return); }
-
-.racket-trunk-arrows {
-    grid-row: 2;
-    grid-column: 1;
-    place-self: center end;
-    position: relative;
-    z-index: 1;
-    width: 7px;
-    height: calc(var(--racket-rail) * 2);
-}
-
-.racket-trunk-arrows::before, .racket-trunk-arrows::after {
-    content: "";
-    position: absolute;
-    inset-inline-start: 1px;
-    width: 5px;
-    height: 5px;
-    border-top: 2px solid white;
-    border-right: 2px solid white;
-}
-
-.racket-trunk-arrows::before { top: 0; transform: rotate(45deg); }
-.racket-trunk-arrows::after { bottom: 0; transform: rotate(-135deg); }
-
-.racket-loop {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.racket-loop-track {
-    position: absolute;
-    grid-area: 2 / 1 / 3 / -1;
-    inset: 10px 10px 10px 0;
-    border: var(--racket-rail) solid var(--racket-loop);
-    border-radius: 18px;
-}
-
-.racket-loop-track i {
-    position: absolute;
-    width: 9px;
-    height: 9px;
-    border-top: 3px solid var(--racket-loop);
-    border-right: 3px solid var(--racket-loop);
-}
-
-.racket-loop-track i:nth-child(1) { top: -8px; left: 34%; transform: rotate(45deg); }
-.racket-loop-track i:nth-child(2) { top: 50%; right: -8px; transform: translateY(-50%) rotate(135deg); }
-.racket-loop-track i:nth-child(3) { bottom: -8px; left: 34%; transform: rotate(-135deg); }
-
-.racket-loop-nodes {
-    grid-area: 2 / 1;
-    z-index: 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    align-items: center;
-}
-
-.racket-loop-nodes span {
-    display: grid;
-    place-items: center;
-    width: 26px;
-    aspect-ratio: 1;
-    border: 2px solid var(--card);
-    border-radius: 50%;
-    background: var(--racket-loop);
-    color: white;
-    font-size: 11px;
-    font-weight: 700;
-}
-
-.racket-label .bus-chip { font-weight: 700; }
-.racket-message { margin: 10px 0 0; font-size: 12px; }
+.bus-route-message { margin: 10px 0 0; font-size: 12px; }
 
 .station-strip {
     display: grid;
@@ -338,7 +219,7 @@ h2 {
     border-top: 1px solid var(--border);
 }
 
-.bus-arrivals h3 { margin: 0 0 4px; font-size: 14px; }
+.bus-arrivals h4 { margin: 0 0 4px; font-size: 14px; }
 .bus-arrivals ul { margin: 0; padding: 0; list-style: none; }
 .bus-arrivals li {
     display: grid;

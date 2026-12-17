@@ -59,7 +59,7 @@ const northboundStops = [
 ];
 
 // 서울시 4435번 노선 순번 19~40. 같은 ARS를 다시 지나는 정류장도 순번으로 구분한다.
-const racketStops = [
+const bus4435Stops = [
     ["22277", "코오롱아파트.양재1동주민센터"],
     ["22279", "우면주공아파트.우면한라아파트"],
     ["22281", "서울AI허브.한국교원단체총연합회"],
@@ -595,7 +595,7 @@ function fitInterestStops(results) {
 function renderBusArrivals(arrivals) {
     if (!arrivals.length) return "";
     return `<section class="bus-arrivals">
-        <h3>정류장 도착 정보</h3>
+        <h4>정류장 도착 정보</h4>
         <ul>${arrivals.map(({ name, first, second }) => `<li>
             <span class="stop-name">${escapeHTML(name)}</span>
             <div class="bus-arrival-times">
@@ -606,93 +606,64 @@ function renderBusArrivals(arrivals) {
     </section>`;
 }
 
-function renderRacket({ routeStops = [], arrivals = [], buses = [], errors = [], demo = false } = {}) {
-    const start = routeStops.find(stop => stop.arsId === racketStops[0][0]);
+function getDiagramStops(stops, routeStops, buses) {
+    const start = routeStops.find(stop => stop.arsId === stops[0][0]);
     const stopsBySequence = new Map(routeStops.map(stop => [Number(stop.seq), stop]));
-    const placed = new Set();
-
-    const stopLabel = (seq, side) => {
-        const [arsId, name] = racketStops[seq - 1];
-        const sequence = Number(start?.seq) + seq - 1;
-        const officialStop = stopsBySequence.get(sequence);
-        const verified = officialStop?.arsId === arsId;
-        const vehicles = verified ? buses.filter(bus => bus.sequence === sequence) : [];
-        vehicles.forEach(bus => placed.add(bus));
-        return `<div class="racket-label racket-${side}" role="group" aria-label="${seq}번 정류장">
-            <span class="stop-name">${escapeHTML(name)}</span>
-            ${vehicles.length ? `<div class="bus-vehicles" role="group" aria-label="이 정류장 구간의 실시간 차량">${vehicles.map(bus => busChip(bus, "운행 중 ")).join("")}</div>` : ""}
-        </div>`;
-    };
-
-    const trunk = racketStops.slice(0, 8).map((_, index) => {
-        const outbound = index + 1;
-        const inbound = racketStops.length - index;
-        return `<li class="racket-column">
-            ${stopLabel(outbound, "upper")}
-            <span class="racket-pair" aria-hidden="true"><span>${outbound}</span><span>${inbound}</span></span>
-            <span class="racket-trunk-arrows" aria-hidden="true"></span>
-            ${stopLabel(inbound, "lower")}
-        </li>`;
-    }).join("");
-
-    // 위쪽 선을 따라 오른쪽으로 진행한 다음, 아래쪽 선으로 돌아온다.
-    const loop = [0, 1, 2].map(index => {
-        const outbound = 9 + index;
-        const inbound = 14 - index;
-        return `<div class="racket-column">
-            ${stopLabel(outbound, "upper")}
-            <div class="racket-loop-nodes" aria-hidden="true"><span>${outbound}</span><span>${inbound}</span></div>
-            ${stopLabel(inbound, "lower")}
-        </div>`;
-    }).join("");
-
-    const outside = buses.length - placed.size;
-    const messages = [
-        ...errors,
-        demo && "정류장 노선도 · 가상 차량은 하단 지도에 표시",
-        placed.size && "실시간 차량은 서울시 API의 운행 순번에 해당하는 정류장 구간에 표시합니다.",
-        !placed.size && routeStops.length > 0 && !errors.length && "표시 구간에서 확인된 실시간 차량이 없습니다.",
-        outside && !demo && `표시 구간 밖 또는 순번 미확인 차량 ${outside}대`
-    ].filter(Boolean);
-    $("bus4435Diagram").innerHTML = `
-        <div class="racket-diagram">
-            <ol class="racket-trunk" aria-label="양방향 본선, 1~8번 및 15~22번">${trunk}</ol>
-            <div class="racket-loop" role="group" aria-label="시계방향 순환, 9번부터 14번">
-                <div class="racket-loop-track" aria-hidden="true"><i></i><i></i><i></i></div>
-                ${loop}
-            </div>
-        </div>`;
-    $("bus4435Details").innerHTML = `
-        ${demo ? "" : renderBusArrivals(arrivals)}
-        ${messages.map(message => `<p class="description racket-message">${escapeHTML(message)}</p>`).join("")}`;
-}
-
-function renderNorthbound({ routeStops = [], arrivals = [], buses = [], errors = [], demo = false } = {}) {
-    const start = routeStops.find(stop => stop.arsId === northboundStops[0][0]);
-    const stopsBySequence = new Map(routeStops.map(stop => [Number(stop.seq), stop]));
-    const rows = northboundStops.map(([arsId, name], index) => {
+    return stops.map(([arsId, name], index) => {
         const sequence = Number(start?.seq) + index;
         const verified = stopsBySequence.get(sequence)?.arsId === arsId;
         const vehicles = verified ? buses.filter(bus => bus.sequence === sequence) : [];
-        return `<li class="northbound-stop">
-            <span class="northbound-track" aria-hidden="true"><span>${index + 1}</span></span>
-            <div class="northbound-info">
+        return { name, vehicles };
+    });
+}
+
+function renderBusStopLine(stops, start = 1, vehicleLabel = "") {
+    return `<ol class="bus-route-line" start="${start}">${stops.map(({ name, vehicles }, index) => `
+        <li class="bus-route-stop">
+            <span class="bus-route-track" aria-hidden="true"><span>${start + index}</span></span>
+            <div class="bus-route-info">
                 <span class="stop-name">${escapeHTML(name)}</span>
-                ${vehicles.length ? `<div class="bus-vehicles">${vehicles.map(busChip).join("")}</div>` : ""}
+                ${vehicles.length ? `<div class="bus-vehicles">${vehicles.map(bus => busChip(bus, vehicleLabel)).join("")}</div>` : ""}
             </div>
-        </li>`;
-    }).join("");
+        </li>`).join("")}</ol>`;
+}
+
+function renderBus4435({ routeStops = [], arrivals = [], buses = [], errors = [], demo = false } = {}) {
+    const stops = getDiagramStops(bus4435Stops, routeStops, buses);
+    // 서초역1번출구(22136)가 서울시 API의 회차 지점이다.
+    const returnStart = 11;
+    const directions = [
+        { key: "out", id: "bus4435Outbound", stops: stops.slice(0, returnStart), start: 1 },
+        { key: "back", id: "bus4435Inbound", stops: stops.slice(returnStart), start: returnStart + 1 }
+    ];
+    for (const direction of directions) {
+        $(`${direction.id}Diagram`).innerHTML = renderBusStopLine(direction.stops, direction.start, "운행 중 ");
+        const hasVehicles = direction.stops.some(stop => stop.vehicles.length);
+        const messages = [
+            ...errors,
+            demo && "정류장 노선도 · 가상 차량은 하단 지도에 표시",
+            hasVehicles && "실시간 차량은 운행 순번에 해당하는 정류장 구간에 표시합니다.",
+            !hasVehicles && routeStops.length > 0 && !errors.length && "표시 구간에서 확인된 실시간 차량이 없습니다."
+        ].filter(Boolean);
+        $(`${direction.id}Details`).innerHTML = `
+            ${demo ? "" : renderBusArrivals(arrivals.filter(stop => stop.directionKey === direction.key))}
+            ${messages.map(message => `<p class="description bus-route-message">${escapeHTML(message)}</p>`).join("")}`;
+    }
+}
+
+function renderNorthbound({ routeStops = [], arrivals = [], buses = [], errors = [], demo = false } = {}) {
+    const stops = getDiagramStops(northboundStops, routeStops, buses);
     const messages = [
         ...errors,
         demo && "정류장 노선도 · 가상 차량은 하단 지도에 표시"
     ].filter(Boolean);
-    $("bus541Diagram").innerHTML = `<ol class="northbound-line">${rows}</ol>`;
+    $("bus541Diagram").innerHTML = renderBusStopLine(stops);
     $("bus541Details").innerHTML = `
         ${demo ? "" : renderBusArrivals(arrivals)}
-        ${messages.map(message => `<p class="description racket-message">${escapeHTML(message)}</p>`).join("")}`;
+        ${messages.map(message => `<p class="description bus-route-message">${escapeHTML(message)}</p>`).join("")}`;
 }
 
-const busLineRenderers = { "541": renderNorthbound, "4435": renderRacket };
+const busLineRenderers = { "541": renderNorthbound, "4435": renderBus4435 };
 
 function busChip(bus, label = "") {
     return `<span class="bus-chip">${label}${escapeHTML(bus.number || bus.id || "번호 미확인")}</span>`;
@@ -1014,7 +985,7 @@ window.addEventListener("pageshow", event => {
 document.addEventListener("DOMContentLoaded", () => {
     initMap();
     renderNorthbound();
-    renderRacket();
+    renderBus4435();
     renderSubway([]);
     $("mapDetails").addEventListener("toggle", () => {
         if (!$("mapDetails").open || !map) return;
