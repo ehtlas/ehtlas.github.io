@@ -365,6 +365,16 @@ function arrivalTimes(arrival) {
     };
 }
 
+function formatBusArrivalTime(text) {
+    return text.replace(
+        /(\d+)\s*분(?:\s*[:：]?\s*(\d+)\s*초)?(?:\s*후)?|(\d+)\s*초(?:\s*후)?/g,
+        (_, minutes, seconds, secondsOnly) => {
+            if (secondsOnly !== undefined) return `${secondsOnly}s`;
+            return seconds === undefined ? `${minutes}m` : `${minutes}m ${seconds}s`;
+        }
+    ).replace(/[:：]/g, "");
+}
+
 function availableItems(rows, normalize = value => value) {
     return rows === null ? Promise.reject(new Error("버스 데이터 조회 실패")) : normalize(rows);
 }
@@ -571,7 +581,7 @@ function renderBusMap(routeNumber, data) {
         }).bindPopup(`
             <b>${escapeHTML(stop.name)}</b><br>
             ${routeNumber}번 · ${escapeHTML(stop.direction)}<br>
-            ${escapeHTML(stop.first)}
+            ${escapeHTML(formatBusArrivalTime(stop.first))}
         `).addTo(stopLayers[routeNumber]);
     }
 }
@@ -602,8 +612,8 @@ function renderBusArrivals(routeNumber, arrivals) {
             <div class="bus-arrival-stop">
                 <span class="stop-name">${escapeHTML(name)}</span>
                 <div class="bus-arrival-times">
-                    <span class="first-arrival">${escapeHTML(first)}</span>
-                    <span class="second-arrival">다음 ${escapeHTML(second)}</span>
+                    <span class="first-arrival">${escapeHTML(formatBusArrivalTime(first))}</span>
+                    <span class="second-arrival">다음 ${escapeHTML(formatBusArrivalTime(second))}</span>
                 </div>
             </div>
         </li>`).join("")}</ul>
@@ -628,7 +638,7 @@ function getDiagramStops(routeNumber, stops, routeStops, buses) {
 function renderBusStopLine(diagramId, stops, start = 1) {
     const diagram = $(diagramId);
     if (!diagram.firstElementChild) {
-        diagram.innerHTML = `<ol class="bus-route-line" start="${start}">
+        diagram.innerHTML = `<ol class="bus-route-line" start="${start}" style="--bus-stop-count: ${stops.length}">
             ${stops.map(({ name, hasArrivalInfo }, index) => {
                 const number = start + index;
                 const nameId = `${diagramId}-stop-${number}`;
