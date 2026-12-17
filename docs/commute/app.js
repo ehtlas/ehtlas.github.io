@@ -328,12 +328,15 @@ function getDirectionKey(sequence, turnaround) {
 
 const directionLabels = { out: "회차점 방면", back: "기점 방면", unknown: "방향 미확인" };
 
-function matchingStops(stops, routeNumber, turnaround) {
-    const targets = CONFIG.routes[routeNumber].stops;
+function isBusArrivalStop(routeNumber, name) {
+    const normalized = normalizeName(name);
+    return CONFIG.routes[routeNumber].stops.some(target => normalizeName(target) === normalized);
+}
 
+function matchingStops(stops, routeNumber, turnaround) {
     return stops.filter(stop =>
         (routeNumber !== "541" || getDirectionKey(Number(stop.seq), turnaround) === "out") &&
-        targets.some(target => normalizeName(stop.stationNm) === normalizeName(target))
+        isBusArrivalStop(routeNumber, stop.stationNm)
     );
 }
 
@@ -606,20 +609,20 @@ function renderBusArrivals(arrivals) {
     </section>`;
 }
 
-function getDiagramStops(stops, routeStops, buses) {
+function getDiagramStops(routeNumber, stops, routeStops, buses) {
     const start = routeStops.find(stop => stop.arsId === stops[0][0]);
     const stopsBySequence = new Map(routeStops.map(stop => [Number(stop.seq), stop]));
     return stops.map(([arsId, name], index) => {
         const sequence = Number(start?.seq) + index;
         const verified = stopsBySequence.get(sequence)?.arsId === arsId;
         const vehicles = verified ? buses.filter(bus => bus.sequence === sequence) : [];
-        return { name, vehicles };
+        return { name, vehicles, hasArrivalInfo: isBusArrivalStop(routeNumber, name) };
     });
 }
 
 function renderBusStopLine(stops, start = 1, vehicleLabel = "") {
-    return `<ol class="bus-route-line" start="${start}">${stops.map(({ name, vehicles }, index) => `
-        <li class="bus-route-stop">
+    return `<ol class="bus-route-line" start="${start}">${stops.map(({ name, vehicles, hasArrivalInfo }, index) => `
+        <li class="bus-route-stop${hasArrivalInfo ? " bus-route-arrival-stop" : ""}">
             <span class="bus-route-track" aria-hidden="true"><span>${start + index}</span></span>
             <div class="bus-route-info">
                 <span class="stop-name">${escapeHTML(name)}</span>
@@ -629,7 +632,7 @@ function renderBusStopLine(stops, start = 1, vehicleLabel = "") {
 }
 
 function renderBus4435({ routeStops = [], arrivals = [], buses = [], errors = [], demo = false } = {}) {
-    const stops = getDiagramStops(bus4435Stops, routeStops, buses);
+    const stops = getDiagramStops("4435", bus4435Stops, routeStops, buses);
     // 서초역1번출구(22136)가 서울시 API의 회차 지점이다.
     const returnStart = 11;
     const directions = [
@@ -652,7 +655,7 @@ function renderBus4435({ routeStops = [], arrivals = [], buses = [], errors = []
 }
 
 function renderNorthbound({ routeStops = [], arrivals = [], buses = [], errors = [], demo = false } = {}) {
-    const stops = getDiagramStops(northboundStops, routeStops, buses);
+    const stops = getDiagramStops("541", northboundStops, routeStops, buses);
     const messages = [
         ...errors,
         demo && "정류장 노선도 · 가상 차량은 하단 지도에 표시"
