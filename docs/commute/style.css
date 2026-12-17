@@ -121,7 +121,7 @@ h2 {
 .bus-route-line {
     display: grid;
     grid-auto-flow: column;
-    grid-auto-columns: 72px;
+    grid-auto-columns: 64px;
     grid-template-rows: 44px 44px auto;
     width: max-content;
     margin: 0;
