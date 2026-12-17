@@ -109,6 +109,7 @@ const busMetadata = {};
 let fittedStops = false;
 let mapUnavailable = false;
 let timer;
+let busArrivalTimer;
 let activeRefresh;
 let latestResults = [];
 
@@ -359,21 +360,53 @@ async function getArrival(routeId, stop, signal) {
     return arrivalTimes(items[0]);
 }
 
-function arrivalTimes(arrival) {
+function arrivalTimes(arrival, sampledAt = performance.now()) {
     return {
         first: arrival?.arrmsg1 || "정보 없음",
-        second: arrival?.arrmsg2 || "정보 없음"
+        second: arrival?.arrmsg2 || "정보 없음",
+        sampledAt
     };
 }
 
+function parseBusArrivalTime(text) {
+    const match = text.match(/^\s*(?:(\d+)\s*분(?:\s*[:：]?\s*(\d+)\s*초)?|(\d+)\s*초)(?:\s*후)?(.*)$/);
+    if (!match) return null;
+    const [, minutes, seconds, secondsOnly, suffix] = match;
+    return { minutes, seconds: seconds ?? secondsOnly, suffix: suffix.replace(/[:：]/g, "") };
+}
+
 function formatBusArrivalTime(text) {
-    return text.replace(
-        /(\d+)\s*분(?:\s*[:：]?\s*(\d+)\s*초)?(?:\s*후)?|(\d+)\s*초(?:\s*후)?/g,
-        (_, minutes, seconds, secondsOnly) => {
-            if (secondsOnly !== undefined) return `${secondsOnly}s`;
-            return seconds === undefined ? `${minutes}m` : `${minutes}m ${seconds}s`;
+    const time = parseBusArrivalTime(text);
+    if (!time) return text.replace(/[:：]/g, "");
+    const units = [
+        time.minutes === undefined ? "" : `${time.minutes}m`,
+        time.seconds === undefined ? "" : `${time.seconds}s`
+    ].filter(Boolean).join(" ");
+    return units + time.suffix;
+}
+
+function busArrivalRemaining(deadline, now) {
+    const seconds = Math.max(0, Math.ceil((deadline - now) / 1000));
+    const minutes = Math.floor(seconds / 60);
+    return minutes ? `${minutes}m ${seconds % 60}s` : `${seconds}s`;
+}
+
+function renderBusArrivalTime(text, sampledAt) {
+    const time = parseBusArrivalTime(text);
+    if (!time || !Number.isFinite(sampledAt)) return escapeHTML(formatBusArrivalTime(text));
+    const total = Number(time.minutes ?? 0) * 60 + Number(time.seconds ?? 0);
+    const deadline = sampledAt + total * 1000;
+    return `<span data-bus-arrival-deadline="${deadline}">${busArrivalRemaining(deadline, performance.now())}</span>${escapeHTML(time.suffix)}`;
+}
+
+function updateBusArrivalCountdowns() {
+    const now = performance.now();
+    const panel = $(activeTab === "tabMorning" ? "commuteMorning" : "commuteEvening");
+    for (const scope of [panel, $("mapDetails")]) {
+        for (const display of scope.querySelectorAll("[data-bus-arrival-deadline]")) {
+            display.textContent = busArrivalRemaining(Number(display.dataset.busArrivalDeadline), now);
         }
-    ).replace(/[:：]/g, "");
+    }
 }
 
 function availableItems(rows, normalize = value => value) {
@@ -385,9 +418,11 @@ function availableItems(rows, normalize = value => value) {
 async function loadBus(routeNumber, signal) {
     let routeId;
     let proxyData;
+    let proxyReceivedAt;
     try {
         if (busEndpoint) {
             proxyData = await fetchData(`${busEndpoint}/${routeNumber}`, signal);
+            proxyReceivedAt = performance.now();
         } else {
             routeId = await getRouteId(routeNumber, signal);
         }
@@ -395,6 +430,13 @@ async function loadBus(routeNumber, signal) {
         throw new Error("버스 노선 조회 실패 · API 연결 확인");
     }
     const metadata = busMetadata[routeNumber] ??= {};
+    let sampledAt = null;
+    if (Number.isFinite(proxyData?.arrivalsSampledAt) && Number.isFinite(proxyData.arrivalAgeMs)) {
+        if (metadata.arrivalSample?.id !== proxyData.arrivalsSampledAt) {
+            metadata.arrivalSample = { id: proxyData.arrivalsSampledAt, localTime: proxyReceivedAt - proxyData.arrivalAgeMs };
+        }
+        sampledAt = metadata.arrivalSample.localTime;
+    }
 
     const [positions, path, stops] = await Promise.allSettled([
         proxyData ? availableItems(proxyData.positions, normalizePositions) : getBusPositions(routeId, signal),
@@ -423,7 +465,7 @@ async function loadBus(routeNumber, signal) {
         // Some routes pass the same stop ID twice. The sequence identifies the correct direction.
         const arrival = proxyData.arrivals.find(row =>
             String(row.stId) === String(stop.station) && Number(row.staOrd) === Number(stop.seq));
-        return arrivalTimes(arrival);
+        return arrivalTimes(arrival, sampledAt);
     }));
     if (arrivalResults.some(result => result.status === "rejected")) errors.push("일부 도착 정보 조회 실패");
     const arrivals = targets.map((stop, index) => {
@@ -441,7 +483,8 @@ async function loadBus(routeNumber, signal) {
             lat: Number(stop.gpsY),
             lng: Number(stop.gpsX),
             first: result.status === "fulfilled" ? result.value.first : "조회 실패",
-            second: result.status === "fulfilled" ? result.value.second : "다음 차량 정보 없음"
+            second: result.status === "fulfilled" ? result.value.second : "다음 차량 정보 없음",
+            sampledAt: result.value?.sampledAt
         };
     });
     return {
@@ -582,7 +625,7 @@ function renderBusMap(routeNumber, data) {
         }).bindPopup(`
             <b>${escapeHTML(stop.name)}</b><br>
             ${routeNumber}번 · ${escapeHTML(stop.direction)}<br>
-            ${escapeHTML(formatBusArrivalTime(stop.first))}
+            ${renderBusArrivalTime(stop.first, stop.sampledAt)}
         `).addTo(stopLayers[routeNumber]);
     }
 }
@@ -608,13 +651,13 @@ function fitInterestStops(results) {
 function renderBusArrivals(routeNumber, arrivals) {
     if (!arrivals.length) return "";
     return `<section class="bus-arrivals" aria-label="버스 도착 시간">
-        <ul>${arrivals.map(({ name, first, second }) => `<li>
+        <ul>${arrivals.map(({ name, first, second, sampledAt }) => `<li>
             <span class="bus-arrival-route">${routeNumber}번</span>
             <div class="bus-arrival-stop">
                 <span class="stop-name">${escapeHTML(name)}</span>
                 <div class="bus-arrival-times">
-                    <span class="first-arrival">${escapeHTML(formatBusArrivalTime(first))}</span>
-                    <span class="second-arrival">다음 ${escapeHTML(formatBusArrivalTime(second))}</span>
+                    <span class="first-arrival">${renderBusArrivalTime(first, sampledAt)}</span>
+                    <span class="second-arrival">다음 ${renderBusArrivalTime(second, sampledAt)}</span>
                 </div>
             </div>
         </li>`).join("")}</ul>
@@ -1107,17 +1150,23 @@ function initCommuteTabs() {
 
 function startTimer() {
     clearInterval(timer);
+    clearInterval(busArrivalTimer);
 
     if (!document.hidden) {
         timer = setInterval(
             refreshAll,
             CONFIG.refreshInterval
         );
+        if (activeTab !== "tabOuting") {
+            updateBusArrivalCountdowns();
+            busArrivalTimer = setInterval(updateBusArrivalCountdowns, 1000);
+        }
     }
 }
 
 function pause() {
     clearInterval(timer);
+    clearInterval(busArrivalTimer);
     activeRefresh?.abort();
     weatherRequest?.abort();
 }

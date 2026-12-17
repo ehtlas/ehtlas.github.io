@@ -149,17 +149,18 @@ async function cachedJson(url, lifetime, load) {
 
 async function getBus(key, routeId, url) {
     const fetchItems = operation => getBusItems(key, routeId, operation).catch(() => null);
-    const [positions, arrivals, path, stops] = await Promise.all([
+    const [positions, arrivalSample, path, stops] = await Promise.all([
         fetchItems("buspos/getBusPosByRtid"),
-        fetchItems("arrive/getArrInfoByRouteAll"),
+        fetchItems("arrive/getArrInfoByRouteAll").then(items => ({ items, sampledAt: Date.now() })),
         cachedJson(`${url}/path`, 21600, () => fetchItems("busRouteInfo/getRoutePath")),
         cachedJson(`${url}/stops`, 21600, () => fetchItems("busRouteInfo/getStaionByRoute"))
     ]);
-    if (!positions && !arrivals && !path && !stops) return null;
+    if (!positions && !arrivalSample.items && !path && !stops) return null;
     return {
         positions: positions?.map(({ vehId, plainNo, gpsY, gpsX, sectOrd, nextStId, trnstnid }) =>
             ({ vehId, plainNo, gpsY, gpsX, sectOrd, nextStId, trnstnid })) ?? null,
-        arrivals: arrivals?.map(({ stId, staOrd, arrmsg1, arrmsg2 }) => ({ stId, staOrd, arrmsg1, arrmsg2 })) ?? null,
+        arrivals: arrivalSample.items?.map(({ stId, staOrd, arrmsg1, arrmsg2 }) => ({ stId, staOrd, arrmsg1, arrmsg2 })) ?? null,
+        arrivalsSampledAt: arrivalSample.items ? arrivalSample.sampledAt : null,
         path: path?.map(({ gpsX, gpsY }) => ({ gpsX, gpsY })) ?? null,
         stops: stops?.map(({ station, stationNm, seq, gpsX, gpsY, direction, stationNo, arsId, transYn, trnstnid }) =>
             ({ station, stationNm, seq, gpsX, gpsY, direction, stationNo, arsId, transYn, trnstnid })) ?? null
@@ -186,10 +187,13 @@ export default {
 
         const url = `${origin}${pathname}`;
         const data = busRoute
-            ? await cachedJson(url, refreshSeconds, () => getBus(key, routeIds[busRoute], url))
+            ? await cachedJson(`${url}/snapshot-v2`, refreshSeconds, () => getBus(key, routeIds[busRoute], url))
             : await env.SUBWAY_FEED.getByName("line-3").fetch("https://subway.internal/").then(response => response.json());
         if (data === null) {
             return Response.json({ error: "upstream_unavailable" }, { status: 502, headers });
+        }
+        if (busRoute && Number.isFinite(data.arrivalsSampledAt)) {
+            return Response.json({ ...data, arrivalAgeMs: Math.max(0, Date.now() - data.arrivalsSampledAt) }, { headers });
         }
         return Response.json(data, { headers });
     }
